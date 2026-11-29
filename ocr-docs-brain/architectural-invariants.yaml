@@ -1390,9 +1390,10 @@ invariants:
       every tier. Carrying the locals is the client's choice, on by
       default and encouraged at every tier. Wherever locals are carried,
       local stays in at all flag levels and paying never ranks a client
-      above them. Exclusive events (no locals carried) are an Enterprise
-      feature, because that is what Enterprise pays for, and including
-      the locals stays its choice.
+      above them. Exclusivity (no locals carried) is an Enterprise
+      feature, because that is what Enterprise pays for, on the client's
+      own events and its own published map, never on the shared base map.
+      Including the locals stays its choice.
     applies_to:
       - ose
       - osm
@@ -1408,10 +1409,13 @@ invariants:
       are carried, they keep their place at every flag level and paying
       never buys a rank above them (owner ruling 2026-11-28,
       cmsg_01Mckjt4gq4cVKYEJcWE1uym1A8E8F3Je1rFuyGDuAPSB6). At Enterprise a
-      client may run its own events exclusive, because exclusivity is what
-      it pays for; including the locals stays its choice (owner ruling
-      2026-11-29, cmsg_01Mckjt4gq4cVKYEJcWE1uymH2HHrpqLVMbhbwsbzvYAs5).
-      Below Enterprise, an event does not go exclusive.
+      client may make its own events and its own published map exclusive,
+      because exclusivity is what it pays for; including the locals stays
+      its choice (owner ruling 2026-11-29,
+      cmsg_01Mckjt4gq4cVKYEJcWE1uymH2HHrpqLVMbhbwsbzvYAs5). Locals keep
+      their place on the shared base map at every tier (owner card
+      2026-11-29, cmsg_01Mckjt4gq4cVKYEJcWE1uymWnTdFFeHVuAXAshnv4TEeE).
+      Below Enterprise, nothing goes exclusive.
       This commitment is what makes OSE non-substitutable: a sponsor
       matching platform that pushes the highest bidder to the top is a
       standard ad network; OSE's covenant — that the local stays in — is
