@@ -35,8 +35,11 @@ description: >
 # has its parallel here in "Local-first by design."
 covenant:
   statement: >
-    Local sponsors are guaranteed display priority at every event, at every
-    pricing tier, regardless of how much a premium buyer pays. A premium
+    Local sponsors are guaranteed display priority at every event that
+    carries locals (the default at every tier), regardless of how much a
+    premium buyer pays. Only an Enterprise client may run its own events
+    exclusive, with no locals carried (owner ruling 2026-11-29, invariant
+    #5). A premium
     sponsor's payment buys position WITHIN the non-local tier — never the
     ability to displace a local sponsor from their slot.
   brand_promise: >
