@@ -1392,7 +1392,7 @@ invariants:
       Tiers gate feature depth, never security, privacy, counts or the
       local's place. The guardrails on every write path and the under-5
       floor are the same at every tier. Every tier carries the local,
-      Enterprise included: paying never buys the exclusion of local
+      Enterprise included; paying never buys the exclusion of local
       sponsors (owner ruling 2026-11-29).
     applies_to:
       - ose
