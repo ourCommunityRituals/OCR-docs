@@ -1382,21 +1382,27 @@ invariants:
     title: Local Sponsor Covenant
     status: partial
     test_file: tier-equity.invariant.spec.ts
-    enforces: Pricing tiers govern display priority within events only —
-      never platform access. Local sponsors get top-of-display position
-      regardless of pricing tier. Same QR system, same form quality, same
-      privacy protection, same real-time counts at every tier. Local
-      stays in at all flag levels.
+    enforces: Pricing tiers govern display priority within events and
+      feature depth (ADR-010), such as vetted link-out listings — never
+      security, privacy, counts or the local's place. Local sponsors get
+      top-of-display position regardless of pricing tier. Same QR system,
+      same form quality, same privacy protection, same real-time counts at
+      every tier. Local stays in at all flag levels, and every tier,
+      Enterprise included, carries the locals.
     applies_to:
       - ose
       - osm
     depends_on:
       - sponsor-allocation.yaml
     protective_statement: >
-      Pricing tiers govern display priority within events ONLY — never
-      platform access. Local sponsors are guaranteed a place at every
+      Pricing tiers govern display priority within events and feature
+      depth (ADR-010) ONLY — never security, privacy, counts or the
+      local's place. Local sponsors are guaranteed a place at every
       event, at every flag level, regardless of how much a premium buyer
-      pays. This commitment is what makes OSE non-substitutable: a sponsor
+      pays. Paying never buys the right to exclude or displace the
+      locals: every tier, Enterprise included, carries them (owner
+      ruling 2026-11-28, cmsg_01Mckjt4gq4cVKYEJcWE1uym1A8E8F3Je1rFuyGDuAPSB6).
+      This commitment is what makes OSE non-substitutable: a sponsor
       matching platform that pushes the highest bidder to the top is a
       standard ad network; OSE's covenant — that the local stays in — is
       the differentiating brand promise that creates the local-economy
@@ -4654,6 +4660,28 @@ enrichment_history:
       Listing a seam permits HTTP only; module imports stay forbidden, so the
       guard and its patterns are unchanged. status_summary unchanged by this
       entry.
+
+  - invariant_id: 5
+    invariant_name: tier_equity
+    from_state: >-
+      enforces and protective_statement said pricing tiers govern display
+      priority within events ONLY, never platform access
+    to_state: >-
+      tiers govern display priority and feature depth (ADR-010), such as
+      vetted link-out; never security, privacy, counts or the local's place;
+      every tier, Enterprise included, carries the locals. No status change.
+    date: "2026-11-29"
+    pr_refs:
+      - "OCR-docs — this PR"
+      - "ourSharedEvents#1631 — vetted link-out, gated to mid and enterprise tiers"
+    rationale: >
+      The text said tiers never gate platform access, while ADR-010 already
+      lets tiers gate feature depth and the owner put link-out in the paid,
+      vetted tiers (2026-11-28). The owner then ruled that paying never buys
+      the right to exclude or displace locals, at any tier, Enterprise
+      included (2026-11-28, cmsg_01Mckjt4gq4cVKYEJcWE1uym1A8E8F3Je1rFuyGDuAPSB6).
+      This entry brings the wording in line with both. No test, status or
+      status_summary change.
 
 status_summary:
   live: 17    # #1 anonymous_id, #2 hyperlocal_geo_resolution, #3 uec_encoding, #4 ncr_data_accumulation, #6 inert_monetization_hooks, #8 bounded_pii_retention, #10 deprecation_lock, #13 brain_enforcement_location, #15 cors_allowlist_immutability, #16 api_response_schema_stability, #17 oer_emission_boundary, #18 slug_permanence, #19 migration_monotonicity, #21 shared_report_schema_stability, #22 cross_repo_import_isolation, #25 sponsor_share_covenant (OSE-661/670 — covenant enforced in code + CI), #29 declined_regulatory_regimes (OSE-1674 + OW-159 — gate green in both)
