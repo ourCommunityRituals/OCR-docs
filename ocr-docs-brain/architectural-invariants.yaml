@@ -1385,15 +1385,19 @@ invariants:
     enforces: Pricing tiers govern display priority within events and
       feature depth (ADR-010), such as vetted link-out listings — never
       security, privacy or counts. Local sponsors get top-of-display
-      position regardless of pricing tier. Same QR system,
-      same form quality, same privacy protection, same real-time counts at
-      every tier. Carrying the locals is the client's choice, on by
-      default and encouraged at every tier. Wherever locals are carried,
-      local stays in at all flag levels and paying never ranks a client
-      above them. Exclusivity (no locals carried) is an Enterprise
-      feature, because that is what Enterprise pays for, on the client's
-      own events and its own published map, never on the shared base map.
-      Including the locals stays its choice.
+      position regardless of pricing tier. Same QR system, same form
+      quality, same privacy protection, same real-time counts at every
+      tier. Host capabilities may be gated by tier and by platform vetting,
+      for example the 5Ws link-out for vetted mid and enterprise brands
+      (owner ruling 2026-11-28). The guardrails on every write path and the
+      under-5 floor are the same at every tier. Carrying the locals is the
+      client's choice, on by default and encouraged at every tier. Wherever
+      locals are carried, local stays in at all flag levels and paying
+      never ranks a client above them. Exclusivity (no locals carried) is
+      an Enterprise feature, because that is what Enterprise pays for, on
+      the client's own events and its own published map, never on the
+      shared base map. Including the locals stays its choice (owner ruling
+      2026-11-29).
     applies_to:
       - ose
       - osm
@@ -1423,6 +1427,10 @@ invariants:
       flywheel. Without this invariant, OSE collapses into a commodity ad
       auction; with it, OSE is the only platform in the market that takes
       local-economy commerce as architectural commitment.
+      Taking part at all, and the protection every participant gets, are
+      never tier-gated. A paid, vetted capability for a host is allowed:
+      costly or risky capabilities sit in vetted tiers so that free, local
+      use can keep the core (owner ruling 2026-11-28).
     enforcement_statement: >
       Six-layer pyramid enforcement, all on the substrate side, all
       wired into CI:
