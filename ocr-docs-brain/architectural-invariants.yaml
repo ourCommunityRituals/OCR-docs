@@ -1386,7 +1386,11 @@ invariants:
       never platform access. Local sponsors get top-of-display position
       regardless of pricing tier. Same QR system, same form quality, same
       privacy protection, same real-time counts at every tier. Local
-      stays in at all flag levels.
+      stays in at all flag levels. Host capabilities (owner ruling
+      2026-11-28) may be gated by tier and by platform vetting, for
+      example the 5Ws link-out for vetted mid and enterprise brands.
+      Security, privacy, the under-5 floor and the guardrails on every
+      write path are never gated and are the same at every tier.
     applies_to:
       - ose
       - osm
@@ -1403,6 +1407,10 @@ invariants:
       flywheel. Without this invariant, OSE collapses into a commodity ad
       auction; with it, OSE is the only platform in the market that takes
       local-economy commerce as architectural commitment.
+      "Platform access" here means taking part at all, and the protection
+      every participant gets. It does not forbid a paid, vetted capability
+      for a host: costly or risky capabilities sit in vetted tiers so that
+      free, local use can keep the core (owner ruling 2026-11-28).
     enforcement_statement: >
       Six-layer pyramid enforcement, all on the substrate side, all
       wired into CI:
