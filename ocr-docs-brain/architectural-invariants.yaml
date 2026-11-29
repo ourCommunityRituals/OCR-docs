@@ -1389,8 +1389,9 @@ invariants:
       stays in at all flag levels. Host capabilities (owner ruling
       2026-11-28) may be gated by tier and by platform vetting, for
       example the 5Ws link-out for vetted mid and enterprise brands.
-      Security, privacy, the under-5 floor and the guardrails on every
-      write path are never gated and are the same at every tier.
+      Tiers gate feature depth, never security, privacy, counts or the
+      local's place. The guardrails on every write path and the under-5
+      floor are the same at every tier.
     applies_to:
       - ose
       - osm
