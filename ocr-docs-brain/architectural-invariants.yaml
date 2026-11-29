@@ -1384,14 +1384,15 @@ invariants:
     test_file: tier-equity.invariant.spec.ts
     enforces: Pricing tiers govern display priority within events and
       feature depth (ADR-010), such as vetted link-out listings — never
-      security, privacy, counts or the local's place. Local sponsors get
-      top-of-display position regardless of pricing tier. Same QR system,
+      security, privacy or counts. Local sponsors get top-of-display
+      position regardless of pricing tier. Same QR system,
       same form quality, same privacy protection, same real-time counts at
-      every tier. Local stays in at all flag levels. Carrying the locals is
-      on by default and encouraged at every tier, Enterprise included; a
-      client may turn it off for its own events, and paying never ranks a
-      client above the locals or displaces them. A mandate is held in
-      reserve.
+      every tier. Carrying the locals is the client's choice, on by
+      default and encouraged at every tier. Wherever locals are carried,
+      local stays in at all flag levels and paying never ranks a client
+      above them. Exclusive events (no locals carried) are an Enterprise
+      feature, because that is what Enterprise pays for, and including
+      the locals stays its choice.
     applies_to:
       - ose
       - osm
@@ -1399,17 +1400,18 @@ invariants:
       - sponsor-allocation.yaml
     protective_statement: >
       Pricing tiers govern display priority within events and feature
-      depth (ADR-010) ONLY — never security, privacy, counts or the
-      local's place. Local sponsors are guaranteed a place at every
-      event, at every flag level, regardless of how much a premium buyer
-      pays. Paying never buys a rank above the locals or the right to
-      displace them (owner ruling 2026-11-28,
-      cmsg_01Mckjt4gq4cVKYEJcWE1uym1A8E8F3Je1rFuyGDuAPSB6). It is a choice
-      network: carrying the locals is on by default and encouraged at every
-      tier, Enterprise included, and a client may turn it off for its own
-      events. A mandate is held in reserve until the owner has seen how the
-      default works (owner decision 2026-11-29,
-      cmsg_01Mckjt4gq4cVKYEJcWE1uym76QnXyUVV5ohBzskxisfNo).
+      depth (ADR-010) ONLY — never security, privacy or counts. It is a
+      choice network: carrying the locals is on by default and encouraged
+      at every tier, and the choice to include them is emphasized
+      (owner decision 2026-11-29,
+      cmsg_01Mckjt4gq4cVKYEJcWE1uym76QnXyUVV5ohBzskxisfNo). Wherever locals
+      are carried, they keep their place at every flag level and paying
+      never buys a rank above them (owner ruling 2026-11-28,
+      cmsg_01Mckjt4gq4cVKYEJcWE1uym1A8E8F3Je1rFuyGDuAPSB6). At Enterprise a
+      client may run its own events exclusive, because exclusivity is what
+      it pays for; including the locals stays its choice (owner ruling
+      2026-11-29, cmsg_01Mckjt4gq4cVKYEJcWE1uymH2HHrpqLVMbhbwsbzvYAs5).
+      Below Enterprise, an event does not go exclusive.
       This commitment is what makes OSE non-substitutable: a sponsor
       matching platform that pushes the highest bidder to the top is a
       standard ad network; OSE's covenant — that the local stays in — is
@@ -4676,10 +4678,10 @@ enrichment_history:
       priority within events ONLY, never platform access
     to_state: >-
       tiers govern display priority and feature depth (ADR-010), such as
-      vetted link-out; never security, privacy, counts or the local's place.
-      Carrying the locals is on by default at every tier, Enterprise
-      included; a client may turn it off; paying never ranks a client above
-      or displaces the locals; a mandate is held in reserve. No status change.
+      vetted link-out; never security, privacy or counts. Carrying the
+      locals is the client's choice, on by default and emphasized; where
+      they are carried, paying never ranks a client above them; exclusive
+      events are an Enterprise feature. No status change.
     date: "2026-11-29"
     pr_refs:
       - "OCR-docs — this PR"
@@ -4687,14 +4689,17 @@ enrichment_history:
     rationale: >
       The text said tiers never gate platform access, while ADR-010 already
       lets tiers gate feature depth and the owner put link-out in the paid,
-      vetted tiers (2026-11-28). The owner then ruled that paying never buys
-      a rank above the locals or their displacement, Enterprise included
-      (2026-11-28, cmsg_01Mckjt4gq4cVKYEJcWE1uym1A8E8F3Je1rFuyGDuAPSB6), and
-      chose to make carrying the locals a default rather than a mandate for
-      now, with the mandate held in reserve (2026-11-29,
-      cmsg_01Mckjt4gq4cVKYEJcWE1uym76QnXyUVV5ohBzskxisfNo). This entry brings
-      the wording in line with all three. No test, status or status_summary
-      change.
+      vetted tiers (2026-11-28). The owner ruled that paying never buys a
+      rank above the locals (2026-11-28,
+      cmsg_01Mckjt4gq4cVKYEJcWE1uym1A8E8F3Je1rFuyGDuAPSB6), chose to make
+      carrying the locals a default, not a mandate (2026-11-29,
+      cmsg_01Mckjt4gq4cVKYEJcWE1uym76QnXyUVV5ohBzskxisfNo), and then ruled
+      that Enterprise may be exclusive, because that is what it pays for,
+      with including the locals emphasized as its choice (2026-11-29,
+      cmsg_01Mckjt4gq4cVKYEJcWE1uymH2HHrpqLVMbhbwsbzvYAs5). The last ruling
+      replaces the earlier "never displaces the locals, Enterprise included"
+      wording. This entry brings the text in line with all four. No test,
+      status or status_summary change.
 
 status_summary:
   live: 17    # #1 anonymous_id, #2 hyperlocal_geo_resolution, #3 uec_encoding, #4 ncr_data_accumulation, #6 inert_monetization_hooks, #8 bounded_pii_retention, #10 deprecation_lock, #13 brain_enforcement_location, #15 cors_allowlist_immutability, #16 api_response_schema_stability, #17 oer_emission_boundary, #18 slug_permanence, #19 migration_monotonicity, #21 shared_report_schema_stability, #22 cross_repo_import_isolation, #25 sponsor_share_covenant (OSE-661/670 — covenant enforced in code + CI), #29 declined_regulatory_regimes (OSE-1674 + OW-159 — gate green in both)
