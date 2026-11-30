@@ -446,7 +446,7 @@ All eight were approved as recommended (Matt, 2026-11-27). D7's tier split is ap
 | D6 | Youth leagues: no OW team or person profiles for minors; youth play on OSE labels only | Yes, until a youth consent design exists |
 | D7 | Which tier unlocks what? | Free: one competition at a time, round robin. Paid: seasons with playoffs, divisions, referee tools, more competitions. Anchor/Enterprise: brand-tree roll-up across ventures. Security and the floor are never tier-gated. First guess, awaiting Matt's numbers |
 | D8 | Phase 1 first, on the `lakeside-league` staging brand? | Yes |
-| D10 | Do the organizer's skill notes (A, B, C) carry to the next season? (added 2026-11-28) | Recommended: no. Deleted when the competition ends; the organizer sets them again, or copies last season's in one tap while both competitions are open |
+| D10 | Do the organizer's skill notes (A, B, C) carry to the next season? (added 2026-11-28) | Decided (Matt, 2026-11-30): no. Deleted when the competition ends; the organizer sets them again for each new season, with no copy from last season |
 | D9 | How long is a scoreboard photo kept? (added 2026-11-27, after approval) | Decided (Matt, 2026-11-27): kept as the record for the season plus 90 days for disputes, organizers and referees only, then deleted; the score itself is kept |
 
 ## 10. Standing rules this design keeps
