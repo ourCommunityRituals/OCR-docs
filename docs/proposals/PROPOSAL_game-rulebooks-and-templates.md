@@ -111,6 +111,8 @@ looking down the layers and trying to pull people up ... that's what the whole s
 
 Matt, the same minute: "It's trying to foster that instead of extraction." That is the test for
 every feature here: does it help people pull each other up, or does it take from them?
+He added: "there's value in the market in fostering that over extraction. Community has value
+over extraction." Fostering is the product's selling point, not a cost to it.
 
 What that means for the design:
 
