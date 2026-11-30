@@ -246,13 +246,13 @@ edges:
       ourEventRings computes the NCR layers from rows shaped like
       corridor_flow_export, read from CSV files (ncr/__main__.py); no API.
 
-  - id: E16
+  - id: E15
     from: ose
     to: oer
     kind: data
     direction_note: >
-      The "action" input beside poster scans (E-flow, boundary doc 4.1.2).
-      Id E15 is held for the member-pass edge, still proposed.
+      The "action" input beside poster scans (the corridor flow dataset,
+      boundary doc 4.1.2).
     what: >
       Corridor check-in totals: period, H3 res 7 cell, uec_code, checkins,
       events_contributing. Built and floored inside OSE from FORMS_DB
@@ -260,7 +260,7 @@ edges:
     privacy_class: A
     floor: >
       Each event's part floored before the sum, row withheld under 5,
-      rounded down to 5; at least 3 events per row; leftover rule across
+      rounded down to 5; at least 3 events and 2 brands per row; leftover rule across
       every surface (OSE ADR-026 rule E, proposed).
     status: proposed
     since: 2026-11-30
