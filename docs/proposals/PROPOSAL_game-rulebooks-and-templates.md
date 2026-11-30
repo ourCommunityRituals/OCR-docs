@@ -1,4 +1,4 @@
-# PROPOSAL: Game rulebooks, ourWKRP templates, and accolades that follow a person
+# PROPOSAL: Game rulebooks, ourWKRP templates, and history that builds in layers
 
 **Status:** proposed, first pass. Follows `PROPOSAL_game-formats-catalog.md` (the five scoring
 shapes) and `PROPOSAL_leagues-tournaments-referees.md` (competitions, referees, team maker).
@@ -20,15 +20,25 @@ Matt, 2026-11-30 (voice, lightly edited):
   musicians, theater, senior centers, rec centers, public-private partnerships, Chambers of
   Commerce, and volunteers such as booster clubs.
 
+- Later the same night: "this isn't even talking about awards. This is more about like the
+  templatizing of OW going into the rule books and having those things follow from one season to
+  another ... where you have layers." Section 3 is built on this message.
+
 ## 2. The short version
 
-- **21 rule sources were read** for this pass, across 18 games besides bocce (section 3). Each game now has a
+- **The core idea is layers** (Matt, 2026-11-30, section 3). Every night, set, shift or season
+  is a grain of sand. Grains stack into mounds (a season, a body of work), and mounds into a
+  pyramid (years across leagues, venues and communities), the same way a test pyramid is built.
+  A person moves through four levels: **taking part, contributing, curating, leading**. The OW
+  templates are what let the grains carry from one season to the next. This works the same for
+  sports, music and DJs, art, academia, volunteering and faith communities.
+- **21 rule sources were read** for this pass, across 18 games besides bocce (section 4). Each game now has a
   **preset**: who plays, how it is scored, how long it runs, who keeps score, what a forfeit is,
-  and how ties are broken (section 5). The organizer changes any of it for their own league.
+  and how ties are broken (section 6). The organizer changes any of it for their own league.
 - Every preset fits one of the **five scoring shapes** already proposed. No new engine is needed.
 - **Each game gets an ourWKRP (OW) template**: a team page and a player page, with the stats that
-  game's own players already know (ringer %, darts average, points per round). Section 7.
-- **Accolades** (section 8) use one shape for every community: **who granted it, what it is for,
+  game's own players already know (ringer %, darts average, points per round). Section 8.
+- **Accolades** (section 9) use one shape for every community: **who granted it, what it is for,
   the proof, and the holder's yes**. A sports title, a juried art show, a resident DJ run, a
   volunteer of the season and a Chamber award are the same record with different labels.
   Public legitimacy comes from a verified issuer and attached proof, never from us declaring it.
@@ -36,7 +46,63 @@ Matt, 2026-11-30 (voice, lightly edited):
   A result reaches a person's OW page only when **that person claims it** with a one-time code.
   Nobody is ranked publicly against people who did not opt in.
 
-## 3. How this was made
+## 3. Layers: from sand to pyramids
+
+Matt, 2026-11-30: "it starts with sand ... as you start to put that sand on top of each other, you
+build mounds ... and that's where you start to get to pyramids. And that's the whole premise of
+the test pyramid." Awards are one kind of grain; the point is that history **accrues**.
+
+### 3.1 Grains, mounds, pyramids
+
+| Layer | What it is | Sports example | DJ example |
+|---|---|---|---|
+| **Grain** | One thing a person did, with its proof | One league night's claimed result | One set played at a bar |
+| **Mound** | Grains of one kind, kept together | A season's stats under one game template | A residency, a run of playlists |
+| **Pyramid** | Mounds across years, places and communities | Ten seasons, three leagues, two sports | Years of sets, venues and sponsors |
+
+The **template** is what makes grains stack. A cornhole night this spring and one next fall are
+read by the same cornhole template, so points per round carries on instead of restarting. A
+grain without a template is a loose note; with one, it adds to a mound.
+
+### 3.2 Four levels, one ladder for every community
+
+Matt's DJ ladder, generalised. A person picks the level that fits; the history they have built
+is what backs it up. Nobody is placed on a level by someone else.
+
+| Level | In Matt's words (DJ) | Sports and bar leagues | Arts and theater | Academia | Volunteering, faith, mutual aid |
+|---|---|---|---|---|---|
+| **1. Taking part** | "someone who just listens" | Shows up, plays a night | Comes to shows | Attends a talk | Comes to the event |
+| **2. Contributing** | "throws in a song or two" | Joins a team, subs in | Shows a piece in a group show | Asks, shares notes, joins a study group | Takes a shift |
+| **3. Curating** | "creating playlists ... I have a say and I have a voice" | Captains a team, runs a table, keeps score | Curates a wall, directs a scene | "I know some things": leads a workshop | Leads a crew, organizes a drive |
+| **4. Leading (professional)** | "an artist statement ... equipment ... a business that interacts with different bars" | Runs a league, referees, coaches | Working artist with a statement and a body of work | Teacher, researcher | Runs the program |
+
+**People help the next level up.** Matt: someone at level 2 "has a little bit of footing" and
+helps a level 1 person up. So each level's page shows what it can offer the level below (a
+captain looking for subs, a curator taking song suggestions, a workshop open to beginners).
+
+### 3.3 What each level's OW page carries
+
+- **Levels 1 and 2**: a profile only if the person wants one. Their claimed grains, nothing more.
+- **Level 3**: the mounds (seasons, playlists, shows curated) and an open call to level 1 and 2.
+- **Level 4**: everything above, plus a **statement** (artist statement, coaching philosophy,
+  league charter), **equipment and what they can run** (decks and sound, portable courts), the
+  **venues they work with**, and their **SharedReport** history.
+
+### 3.4 Level 4 and sponsors
+
+Matt: a DJ needs "a platform to be able to accrue my pieces of sand over time ... to build that
+relationship with sponsors", showing "through their interaction with my audience the songs that
+they like that come into my shared report", so larger sponsors want to work with them and they
+"can play bigger shows."
+
+- The pitch to a sponsor is the pyramid: years of nights, venues and what audiences responded to.
+- Audience response comes **only from SharedReports**: counts, floored ("Fewer than 5") and
+  rounded to multiples of 5, never who. A song "liked" is a count on the DJ's night, not a person.
+- The music side of OW is switched off on staging and production today (OW-224), so the DJ
+  pyramid starts with sets, venues and SharedReports, and song-level data follows when music returns.
+- A level 4 profile is a business. Whether it sits on a paid tier is Matt's call (Q5).
+
+## 4. How this was made
 
 Each rulebook was read from its official page on 2026-11-30. The numbers below are paraphrased
 from those pages, not copied, and each preset links to its source rather than reproducing it.
@@ -75,7 +141,7 @@ with links are kept in the project files (`leagues-rulebooks/`), not in this rep
 system for its franchised leagues. We do not copy them. The pool preset offers a plain race
 chart the organizer fills in.
 
-## 4. What a preset holds
+## 5. What a preset holds
 
 Every preset has the same fields, so the engine reads them all the same way:
 
@@ -87,10 +153,10 @@ Every preset has the same fields, so the engine reads them all the same way:
 6. **Who keeps score**: players, captains, a referee, or the host. Who settles a dispute.
 7. **Forfeit**: grace minutes, the forfeit score, what happens after repeat forfeits.
 8. **Tiebreak order** for standings.
-9. **Personal stat**: the one number players of this game already compare (section 7).
+9. **Personal stat**: the one number players of this game already compare (section 8).
 10. **House changes**: what this league does differently, listed under the rulebook line.
 
-## 5. The presets
+## 6. The presets
 
 Shapes: **F** frames to a target · **C** countdown · **T** timed · **R** rounds · **S** sets and legs.
 Plus **K** for knockdown (kubb: no points, you win by clearing the field then the king).
@@ -128,14 +194,14 @@ silent, the preset says "league sets" and the organizer picks.
 checked or stored by us. Bar leagues often require a member of a given sex on the roster (VCDA);
 a preset may carry that as a house rule the organizer turns on, never as a default.
 
-## 6. How a preset runs on OSE
+## 7. How a preset runs on OSE
 
 Nothing new in the engine. A preset fills the competition's rule set (already in phase 1 of the
 leagues proposal). The score screen reads the shape: frames show a running target, countdown
 shows what is left, timed shows the clock, rounds show a table, sets show legs. The referee seat
 (OSE-2239) uses the preset's "who keeps score". Results stay on OSE under team labels.
 
-## 7. ourWKRP templates per game
+## 8. ourWKRP templates per game
 
 OW today has `profile_type` "artist" or "sports". This adds a **game** to the sports profile, so
 a player page and a team page know which stats to show.
@@ -143,7 +209,7 @@ a player page and a team page know which stats to show.
 **Team page** (any game): team name, league and season, the rulebook line, results the team has
 claimed, and its members who chose to be listed. No member is listed without their own yes.
 
-**Player page**: the stats below, only from results the player claimed (section 8.3). A player
+**Player page**: the stats below, only from results the player claimed (section 9.3). A player
 can hide any stat. There is never a "worst" list or a public ranking of people who did not opt in.
 
 | Game | The stat players already compare | Also shown |
@@ -165,9 +231,9 @@ can hide any stat. There is never a "worst" list or a public ranking of people w
 Averages need a minimum before they show (bowling uses 21 games; we propose 10 games or 3 nights,
 whichever is later), so one bad night does not define anyone.
 
-## 8. Accolades that follow a person
+## 9. Accolades that follow a person
 
-### 8.1 One shape for every community
+### 9.1 One shape for every community
 
 An accolade is one record with five parts:
 
@@ -175,11 +241,11 @@ An accolade is one record with five parts:
    Chamber, a rec center). Brand vetting already exists on OSE.
 2. **Community type**: from the list below. It sets the words, not the rules.
 3. **What it is for**: "Spring league champion", "Volunteer of the season", "Resident DJ".
-4. **Proof**: one of four kinds (8.2).
+4. **Proof**: one of four kinds (9.2).
 5. **The holder's yes**: it shows on their OW page only after they accept it. They can hide or
    remove it at any time. The issuer can withdraw it, and the page then says nothing.
 
-### 8.2 Four kinds of proof
+### 9.2 Four kinds of proof
 
 | Proof | Where it comes from | Example |
 |---|---|---|
@@ -191,7 +257,7 @@ An accolade is one record with five parts:
 The page always shows the proof kind next to the accolade, so a reader can tell a juried award
 from a crowd pick.
 
-### 8.3 How a result reaches a named page
+### 9.3 How a result reaches a named page
 
 1. At the end of a competition, OSE shows each player a **one-time claim code** for their own
    result (on their own sign-up confirmation, never on a public page).
@@ -201,9 +267,9 @@ from a crowd pick.
 
 This is the team claim code from the leagues proposal (section 5.2), applied to one player's own
 result. It is a new data link from OSE to OW and must be listed in `ocr-docs-brain/data-edges.yaml`
-before any code (section 10).
+before any code (section 11).
 
-### 8.4 Community types Matt named
+### 9.4 Community types Matt named
 
 | Community | Example accolades | Usual proof |
 |---|---|---|
@@ -224,7 +290,7 @@ before any code (section 10).
 brand, the proof kind is shown, and the date is shown. We never rank issuers or call one award
 worth more than another.
 
-### 8.5 Rules for accolades
+### 9.5 Rules for accolades
 
 - **18+ only.** No accolades for minors, matching the age rule and the youth guard (OSE-2258).
 - **No accolade from attendance alone.** "Came to 20 nights" would need OSE to know who came,
@@ -237,7 +303,7 @@ worth more than another.
   tiers). OW shows accolades. OSE supplies results. ourSharedGames supplies each game's awards
   (darts high out, horseshoes ringer %).
 
-## 9. What it takes to build, in order
+## 10. What it takes to build, in order
 
 1. **Presets as data** in ourSharedGames (OSG-10), starting with the games Matt picks (Q1).
 2. **Rule set reads the preset** on OSE (already phase 1 of the leagues proposal).
@@ -246,7 +312,7 @@ worth more than another.
 5. **Accolades table on OW** with the five parts, issuer checked against verified brands.
 6. **Recognition model** written by ourSharedPulse, so belts, trophies and accolades share one ladder.
 
-## 10. Governance changes this needs (separate PRs, human review)
+## 11. Governance changes this needs (separate PRs, human review)
 
 - `data-edges.yaml`: a new edge, OSE to OW, "a player's own claimed result, by one-time code".
   Privacy class to be set in that PR; proposed B, since it lands on a named page by consent.
@@ -254,7 +320,7 @@ worth more than another.
   skee-ball, table shuffleboard, kubb, mölkky, pétanque, foosball. (Billiards, axe throwing,
   kickball, softball and pickleball are already listed. Method: `grep -n activity_id` in that file.)
 
-## 11. Questions for Matt
+## 12. Questions for Matt
 
 - **Q1.** After bocce, which presets ship first? Recommended: **cornhole, darts, pool**, the
   three most common bar leagues, then horseshoes and axe throwing.
@@ -263,3 +329,6 @@ worth more than another.
 - **Q3.** Accolades free for every verified issuer at every tier? Recommended: yes.
 - **Q4.** Room-vote accolades (player of the night) on OW, naming only the winner?
   Recommended: yes, since the vote stays in the room and only the result travels by consent.
+- **Q5.** Levels 1 to 3 free; level 4 (a business with a statement, equipment and sponsor
+  pitches) on a paid tier? Recommended: levels 1 to 3 free everywhere; level 4's sponsor pitch
+  and SharedReport history on Anchor and up, matching the self-serve tiers. Locals stay free.
