@@ -7,6 +7,18 @@
 #
 # Hierarchy: Venue → Sector → Community → Sub-region → Region → Metro → Network
 #
+# Level numbers are NOT shared across the fleet (found 2026-11-30):
+#   - this file:   1 venue, 2 sector (walkable cluster), 3 community, 4 sub-region,
+#                  5 region, 6 metro, 7 network
+#   - OSE ADR-009 and migration 0010 (node_hierarchy.level): 1 community (venue
+#                  cluster), 2 district, 3 zone, 4 metro, 5 region (multi-city),
+#                  6 territory, 7 network
+# Compare levels by name, never by number, until the owner picks one scheme.
+# Underneath both, the geometry is H3 (OCR-docs ADR-011): res 9 = a place,
+# res 7 = the corridor cell; names here are labels over sets of cells.
+# "Sector" here is a place (a walkable cluster), not an event category
+# (event categories are the 9 buckets in event-taxonomy / OSE migration 0127).
+#
 # Location: OCR-docs repository root
 # Version: 1.0.0
 # Last Updated: 2026-10-29
