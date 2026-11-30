@@ -162,9 +162,10 @@ The rule:
 3. **At least 3 events per row.** A row whose total comes from fewer than 3 events is withheld, so no row is one organizer's night. The security director may raise this number but never lower it.
 4. **Floored from parts, then rounded.** Each event's check-in count for the period is a part, floored to 0 below 5 before the sum (OSE ADR-026 rule B, `floorTotalOfParts`). A row whose total is under 5 is withheld. Every emitted `checkins` is rounded down to a multiple of 5.
 5. **Leftover rule across every surface (OSE ADR-026 rule E).** A row is emitted only if its exact total, minus the exact totals already shown inside it on any surface (the organizer's report, a series, a portfolio, a sponsor view, a SharedReport, another export), is 0 or at least 5. Periods are fixed and nested. There are no sliding windows, and a row once emitted is sealed.
-6. **No person-level field and no repeat measure.** Distinct people, returns, the anonymous id, its hash and per-person sequences are never read for this row, and none crosses. A check-in is counted as an action at an event, not as a person.
-7. **Readers.** Internal and named (OSE ADR-026 rule A). A public page shows shapes only, never a count (owner, 2026-11-23).
-8. **Classification (section 8, step 1):** Class A, aggregate, a derived total. It is never a `FORMS_DB` field.
+6. **No row-level join across the two databases.** Per-event check-in counts are totalled inside `FORMS_DB` first. Only those totals (event id and count) meet the event's cell from `DB`, and only inside the export job. No check-in row is ever joined to a `DB` row, and the event id stops at the job.
+7. **No person-level field and no repeat measure.** Distinct people, returns, the anonymous id, its hash and per-person sequences are never read for this row, and none crosses. A check-in is counted as an action at an event, not as a person.
+8. **Readers.** Internal and named (OSE ADR-026 rule A). A public page shows shapes only, never a count (owner, 2026-11-23).
+9. **Classification (section 8, step 1):** Class A, aggregate, a derived total. It is never a `FORMS_DB` field.
 
 Derived on the OER side, never emitted: dedication, meaning check-ins per 100 poster scans per cell and period. It is shown only when both sides are at least 5 after flooring, and it is never a difference of two counts.
 
