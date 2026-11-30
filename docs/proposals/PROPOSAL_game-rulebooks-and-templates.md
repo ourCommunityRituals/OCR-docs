@@ -95,11 +95,19 @@ relationship with sponsors", showing "through their interaction with my audience
 they like that come into my shared report", so larger sponsors want to work with them and they
 "can play bigger shows."
 
-- The pitch to a sponsor is the pyramid: years of nights, venues and what audiences responded to.
-- Audience response comes **only from SharedReports**: counts, floored ("Fewer than 5") and
-  rounded to multiples of 5, never who. A song "liked" is a count on the DJ's night, not a person.
-- The music side of OW is switched off on staging and production today (OW-224), so the DJ
-  pyramid starts with sets, venues and SharedReports, and song-level data follows when music returns.
+- **How a "like" is counted** (Matt, 2026-11-30, correcting the first draft): every tap or scan
+  is an anonymous interaction with OSE. A guest scans a code at the DJ booth, around the bar, or
+  taps on their phone to say "good song". OSE records **the event, the time and the code, never
+  the person**. The DJ's set list says which song was playing at that time, so the night's
+  SharedReport can say how many people liked each part of the set. This runs on OSE alone; it
+  does not wait for the music side of OW, which is switched off today (OW-224).
+- Counts follow the usual rules: floored ("Fewer than 5"), rounded to multiples of 5, shown after
+  the night, never on the display while it happens. Who tapped is never known to anyone.
+- **The cycle** (Matt's words, condensed): six months of sets build a history of what audiences
+  liked. The DJ takes that report to sponsors. With sponsors, the next six months go better; the
+  sponsors are happy and want to bring the DJ into bigger clubs, where they do better again.
+  "That's how the layers go up. And this is how the cycle turns."
+- The pitch to a sponsor is the pyramid: months of nights, venues and what audiences responded to.
 - A level 4 profile is a business. Whether it sits on a paid tier is Matt's call (Q5).
 
 ### 3.5 What the system fosters
@@ -356,3 +364,8 @@ worth more than another.
 - **Q5.** Levels 1 to 3 free; level 4 (a business with a statement, equipment and sponsor
   pitches) on a paid tier? Recommended: levels 1 to 3 free everywhere; level 4's sponsor pitch
   and SharedReport history on Anchor and up, matching the self-serve tiers. Locals stay free.
+- **Q6.** Song-level counts are shorter than the one-hour minimum window for reports (the report
+  window rule, ADR-026 rule E, awaiting acceptance). Allow per-song counts inside a DJ's own night
+  report, still floored and rounded and only after the night? Recommended: yes, for the DJ and
+  their sponsors only, with songs under 5 likes grouped as "Fewer than 5". Needs Matt and a
+  privacy read (Jon) before code.
