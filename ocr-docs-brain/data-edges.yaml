@@ -246,6 +246,30 @@ edges:
       ourEventRings computes the NCR layers from rows shaped like
       corridor_flow_export, read from CSV files (ncr/__main__.py); no API.
 
+  - id: E16
+    from: ose
+    to: oer
+    kind: data
+    direction_note: >
+      The "action" input beside poster scans (E-flow, boundary doc 4.1.2).
+      Id E15 is held for the member-pass edge, still proposed.
+    what: >
+      Corridor check-in totals: period, H3 res 7 cell, uec_code, checkins,
+      events_contributing. Built and floored inside OSE from FORMS_DB
+      check-ins; no FORMS_DB field, row, key or id crosses.
+    privacy_class: A
+    floor: >
+      Each event's part floored before the sum, row withheld under 5,
+      rounded down to 5; at least 3 events per row; leftover rule across
+      every surface (OSE ADR-026 rule E, proposed).
+    status: proposed
+    since: 2026-11-30
+    contract: "Boundary doc section 4.1.3 (proposed); OSE ADR-026 rules A, B, E"
+    enforced_by: []
+    evidence: >
+      Proposed only. Not built; OSE-2259 holds the export, its emission
+      contract test and a born-red subtraction test.
+
   # ── Data: ourAirwaves, the self-serve front door (decided 2026-11-26) ──────
   # OA configures OSE and OW pages through their APIs, never their databases.
   # Configuration and the use of a brand's own allowance cross; people never do.
