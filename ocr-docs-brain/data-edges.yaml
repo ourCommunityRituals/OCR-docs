@@ -351,6 +351,21 @@ edges:
       `since`: the shared design system reached OSE in July 2026 (transcripts
       master-timeline).
 
+  - id: C2
+    from: hub
+    to: [ose, oer]
+    kind: code
+    what: >
+      Place reference tables (US Census ACS population and USDA RUCA class per
+      H3 res 7 cell), one hub package pinned in .ocr-hub-ref. Places, never people.
+    status: proposed
+    since: 2026-11-30
+    contract: "Boundary doc section 7.1 (proposed); OSE ADR-025 (proposed)"
+    enforced_by: []
+    evidence: >
+      Proposed only. Not built; the package arrives with OSE-2266. One home so
+      OSE and OER read the same table without importing from each other (#22).
+
   # ── Governance: the brain to the spokes ────────────────────────────────────
   - id: G1
     from: ocr-docs
