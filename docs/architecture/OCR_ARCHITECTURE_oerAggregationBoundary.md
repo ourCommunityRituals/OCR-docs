@@ -98,6 +98,7 @@ OSE emits **aggregate behavioral data only**. No individual-row payloads cross t
 | Sponsor tier signals | `event_id`, `sponsor_tier`, `sponsor_area`, `active_count` | Per event × tier × area | No sponsor identity |
 | SharedReport summary | `event_id`, `total_scans`, `total_registrations`, `avg_rating` | Per event | Aggregate only |
 | Corridor flow (NCR, proposed, section 4.1.2) | `week`, `source_cell`, `destination_cell`, `uec_code`, `scans` | Per week × source res 7 cell × destination res 7 cell × event type | Not yet emitted. Scans on posters only; each part floored, row under 5 withheld, rounded down to 5; no person-level field |
+| Corridor check-ins (saturation "action" input, proposed, section 4.1.3) | `period`, `cell`, `uec_code`, `checkins`, `events_contributing` (band) | Per week or season × res 7 cell × event type | Not yet emitted. Derived total built inside OSE from check-ins; no `FORMS_DB` field crosses; each event's part floored; at least 3 events and 2 organizers (3 for a season), no organizer above 80%; row under 5 withheld, rounded down to 5; leftover rule (OSE ADR-026 rule E) |
 
 **Fields that may never emit from OSE:**
 - `anon_id` (individual anon visitor identifiers)
@@ -146,6 +147,35 @@ The rule:
 7. **Classification (section 8, step 1):** Class A, aggregate. The same flows are already computed and floored inside OSE for the admin corridor dashboard (`/api/v2/admin/dashboards/corridor`, OSE-1656).
 
 Still to do before this is live behaviour, none of it in this document: the OSE export job and its emission contract test (section 8, step 4) in OSE-2216, and the `architectural-invariants.yaml` `enrichment_history` entry (section 8, step 3) in that product PR.
+
+### 4.1.3 Proposed amendment: corridor check-in totals, the "action" input (OSE-2259)
+
+**Status of this subsection:** proposed, awaiting the owner's review. It is **not** current behaviour. Nothing emits this row until the owner approves this amendment, OSE ADR-026 rule E (event-time windows and the leftover rule) is accepted, and OSE-2259 merges with its contract test.
+
+Why: the saturation model needs what people *did* (checked in) beside what they *looked at* (poster scans, section 4.1.2), kept as separate inputs. Today the NCR layers read poster scans only, so the methodology's primary signal is missing.
+
+What changes in the rules: one derived total leaves OSE. It is computed inside OSE from `FORMS_DB` check-in rows. **No `FORMS_DB` field, row, key or id crosses.** Every `FORMS_DB` field stays Class X (section 3, section 4.1 never-emit list, section 5). This subsection adds one exception: a corridor-grain total that is built and floored inside OSE before it leaves.
+
+The rule:
+
+1. **One new dataset, exactly these fields:** `period` (an ISO week, or a season for sparse corridors; OER fixes week or season per cell before the season starts, by the cell's place class, and a cell never switches mid-season), `cell` (H3 res 7), `uec_code`, `checkins`, `events_contributing` (a band: 3-4, 5-9 or 10+, never an exact number).
+2. **Corridor grain only.** `cell` is res 7. No event id, venue key, event key, brand id or time finer than the period is on the row, so rule 4 of section 4.1.1 holds: no count is at event or venue grain.
+3. **Who must contribute.** A row is withheld unless all of these hold:
+   - at least 3 events;
+   - at least 2 distinct organizers (brands under one owning ourAirwaves account count as one organizer); a season row needs at least 3;
+   - no single organizer holds more than 80% of the row's floored total.
+
+   The security director sets these numbers and may raise them, never lower them.
+4. **Floored from parts, then rounded.** Each event's check-in count for the period is a part, floored to 0 below 5 before the sum (OSE ADR-026 rule B, `floorTotalOfParts`). A row whose total is under 5 is withheld. Every emitted `checkins` is rounded down to a multiple of 5.
+5. **Leftover rule across every surface (OSE ADR-026 rule E).** A row is emitted only if its exact total, minus the exact totals already shown inside it on any surface (the organizer's report, a series, a portfolio, a sponsor view, a SharedReport, another export), is 0 or at least 5. Periods are fixed and nested. There are no sliding windows, and a row once emitted is sealed.
+6. **No row-level join across the two databases.** Per-event check-in counts are totalled inside `FORMS_DB` first. Only those totals (event id and count) meet the event's cell from `DB`, and only inside the export job. No check-in row is ever joined to a `DB` row, and the event id stops at the job.
+7. **No person-level field and no repeat measure.** Distinct people, returns, the anonymous id, its hash and per-person sequences are never read for this row, and none crosses. A check-in is counted as an action at an event, not as a person.
+8. **Readers.** Internal and named (OSE ADR-026 rule A). A public page shows shapes only, never a count (owner, 2026-11-23).
+9. **Classification (section 8, step 1):** Class A, aggregate, a derived total. It is never a `FORMS_DB` field.
+
+Derived on the OER side, never emitted: dedication, meaning check-ins per 100 poster scans per cell and period. It is shown only when both sides are at least 5 after flooring, and it is never a difference of two counts.
+
+Still to do before this is live behaviour, none of it in this document: OSE ADR-026 rule E accepted; the OSE export job, its emission contract test and a born-red subtraction test (section 8, step 4) in OSE-2259; the `architectural-invariants.yaml` `enrichment_history` entry for invariants #1 and #17 (section 8, step 3) in that product PR; and a gate that fails if any `FORMS_DB` column name appears in the export.
 
 ### 4.2 OW / WKRP — OurWKRP (named-with-attribution class)
 
@@ -316,6 +346,7 @@ Confirm the field does not appear in any row of the prohibited patterns table. I
 | 2026-08-02 | Initial ratification — full boundary contract, 4 product emission contracts, prohibition matrix, governance protocol | OCR-docs PR #72 | OCR co-architect |
 | 2026-10-04 | Amendment, PO decision A1: event identity keys `venue_canonical_id` and `event_correlation_id` allowed on the event index row of listed events only; counts stay at corridor grain; no per-event or per-venue counts; returns export untouched. Edits the Location row (section 3), the event index row and the never-emit list (section 4.1), adds section 4.1.1 and one prohibition row (section 5). Decision and rule only; implemented by OSE-1615 and OSE-1617 | OCR-docs branch `docs/oer-boundary-a1` (draft PR) | Claude Code, for the PO |
 | 2026-11-24 | Proposed amendment for OSE-2216: a weekly corridor flow dataset (source res 7 cell, destination res 7 cell, event type, scans on posters, floored and rounded to 5) for the NCR layers; no person-level field; counts stay at corridor grain. Adds one row to section 4.1 and section 4.1.2. Awaiting PO review | OCR-docs branch `claude/project-thread-boyi9m` (draft PR) | Claude Code, for the PO |
+| 2026-11-30 | Proposed amendment, section 4.1.3: one corridor-grain check-in total (the "action" input, OSE-2259), built and floored inside OSE from `FORMS_DB` check-ins; no `FORMS_DB` field crosses; at least 3 events and 2 organizers per row (3 for a season), no organizer above 80%; leftover rule (OSE ADR-026 rule E). Proposed only; nothing emits | this PR | Claude Code (data scientist), for the owner |
 
 ---
 
