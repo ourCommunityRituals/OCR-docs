@@ -109,6 +109,9 @@ be ... that selling is just like learning", and a community is great when people
 healthy and sharing, and "the people on the top aren't trying to be egotistical, and they're
 looking down the layers and trying to pull people up ... that's what the whole system's trying to foster."
 
+Matt, the same minute: "It's trying to foster that instead of extraction." That is the test for
+every feature here: does it help people pull each other up, or does it take from them?
+
 What that means for the design:
 
 - **Climbing is learning, not selling.** Level 4 does not mean a business. A teacher, a
