@@ -3,8 +3,14 @@
 **Status:** proposed, first pass. Follows `PROPOSAL_game-formats-catalog.md` (the five scoring
 shapes) and `PROPOSAL_leagues-tournaments-referees.md` (competitions, referees, team maker).
 **Proposed:** 2026-11-30 · **Owner:** Matt
-**Lives in** `docs/proposals/`. The presets will live in ourSharedGames (Linear OSG-10). The
-templates and awards will live in ourWKRP. The recognition model belongs to ourSharedPulse.
+**Lives in** `docs/proposals/`. Templates, rulebook presets, stats and awards live in ourWKRP
+only. The recognition model belongs to ourSharedPulse.
+
+> **Core premise of the OSE and OW offering** (Matt, 2026-11-30): **templates belong in ourWKRP
+> only.** Templates, rulebook presets and the history that follows a person (stats, seasons,
+> levels, accolades) live in OW, the named, opt-in side. ourSharedEvents stays anonymous: it runs
+> the night, keeps results under team labels, and publishes counts, never who. A competition on
+> OSE takes only the scoring numbers of the preset it chose (target, points, clock), never a person.
 
 ## 1. What Matt asked for
 
@@ -332,13 +338,16 @@ worth more than another.
 - **Free at every tier for locals.** Issuing and holding accolades is core community work.
   Paid tiers may add design (badges in the brand's look), never the right to issue.
 - **One owner for the model.** ourSharedPulse owns the recognition model (belts, trophies,
-  tiers). OW shows accolades. OSE supplies results. ourSharedGames supplies each game's awards
-  (darts high out, horseshoes ringer %).
+  tiers). OW holds and shows accolades, with each game's awards (darts high out, horseshoes
+  ringer %) in its template. OSE supplies results only, by the player's claim.
 
 ## 10. What it takes to build, in order
 
-1. **Presets as data** in ourSharedGames (OSG-10), starting with the games Matt picks (Q1).
-2. **Rule set reads the preset** on OSE (already phase 1 of the leagues proposal).
+1. **Presets and templates in OW**, starting with the games Matt picks (Q1). This changes the
+   earlier plan (leagues proposal D1 and Linear OSG-10 put rule packs in ourSharedGames); OSG-10
+   should move to OW once Matt confirms.
+2. **OSE competition takes a preset's scoring numbers** from OW (rules only, no people), filling
+   the rule set from phase 1 of the leagues proposal.
 3. **Data link** for claim codes, OSE to OW, in an OCR-docs brain PR (needs human review).
 4. **OW game facet and stats** on the sports profile, from claimed results only.
 5. **Accolades table on OW** with the five parts, issuer checked against verified brands.
@@ -346,6 +355,8 @@ worth more than another.
 
 ## 11. Governance changes this needs (separate PRs, human review)
 
+- `data-edges.yaml`: a new edge, OW to OSE, "a rulebook preset's scoring numbers" (rules only,
+  no people; public class). An existing edge may already cover it; check in that PR.
 - `data-edges.yaml`: a new edge, OSE to OW, "a player's own claimed result, by one-time code".
   Privacy class to be set in that PR; proposed B, since it lands on a named page by consent.
 - `event-taxonomy.yaml`: activities still missing after this pass: horseshoes, cribbage,
