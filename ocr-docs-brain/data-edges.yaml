@@ -255,12 +255,13 @@ edges:
       boundary doc 4.1.2).
     what: >
       Corridor check-in totals: period, H3 res 7 cell, uec_code, checkins,
-      events_contributing. Built and floored inside OSE from FORMS_DB
+      events_contributing (a band: 3-4, 5-9, 10+). Built and floored inside OSE from FORMS_DB
       check-ins; no FORMS_DB field, row, key or id crosses.
     privacy_class: A
     floor: >
       Each event's part floored before the sum, row withheld under 5,
-      rounded down to 5; at least 3 events and 2 brands per row; leftover rule across
+      rounded down to 5; at least 3 events and 2 distinct organizers per
+      row (3 for a season), no organizer above 80% of the row; leftover rule across
       every surface (OSE ADR-026 rule E, proposed).
     status: proposed
     since: 2026-11-30
