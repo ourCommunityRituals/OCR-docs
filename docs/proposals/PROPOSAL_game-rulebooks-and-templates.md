@@ -102,6 +102,25 @@ they like that come into my shared report", so larger sponsors want to work with
   pyramid starts with sets, venues and SharedReports, and song-level data follows when music returns.
 - A level 4 profile is a business. Whether it sits on a paid tier is Matt's call (Q5).
 
+### 3.5 What the system fosters
+
+Matt, 2026-11-30: it "doesn't have to be if you're selling anything, if you're just trying to,
+be ... that selling is just like learning", and a community is great when people are honest,
+healthy and sharing, and "the people on the top aren't trying to be egotistical, and they're
+looking down the layers and trying to pull people up ... that's what the whole system's trying to foster."
+
+What that means for the design:
+
+- **Climbing is learning, not selling.** Level 4 does not mean a business. A teacher, a
+  volunteer leader or an artist who never sells anything climbs the same layers. The sponsor
+  pitch in 3.4 is one option at level 4, never the point of it.
+- **Pulling people up is a grain too.** When someone helps a newer person (subs them in, takes
+  their song, mentors them through a workshop), the person helped can say so, and it counts on
+  the helper's pyramid. It comes only from the person helped, so it cannot be claimed for oneself.
+- **No ladder to look down on.** There is no public ranking of people, no "lowest" list, and a
+  level never shows as a badge of status over others. Pages show what someone has built and what
+  they offer the level below.
+
 ## 4. How this was made
 
 Each rulebook was read from its official page on 2026-11-30. The numbers below are paraphrased
