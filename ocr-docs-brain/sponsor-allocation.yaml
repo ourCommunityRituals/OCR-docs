@@ -84,8 +84,13 @@ display_priority:
     No interleaving. A primary-tier local appears before a platinum-tier
     non-local. This is the LITERAL mechanical implementation of the
     covenant.
+  # Mechanism note (2026-11-30): the locals-first tierSort below is RETIRED in OSE
+  # (sponsor-resolver.ts, OSE-661). The covenant now holds as a floor in rotation
+  # frequency: share_of_voice.walls.local_floor_pct (30), with size and position
+  # uniform. The rule key stays `locals_first` because OSE's drift check and
+  # tier-equity spec read it; read it as "the local stays in", not as a sort.
   enforcement:
-    - "OSE substrate — src/lib/sponsor-resolver.ts tierSort() upgraded to bump is_local=true entries to top"
+    - "OSE substrate — src/lib/sponsor-resolver.ts tierSort() upgraded to bump is_local=true entries to top (RETIRED by OSE-661; see share_of_voice)"
     - "Invariant test — tests/e2e/0-architecture/tier-equity.invariant.spec.ts asserts the sort property holds for arbitrary mixed inputs"
   exemptions: []  # No surface is exempt. Locals-first applies universally.
 
