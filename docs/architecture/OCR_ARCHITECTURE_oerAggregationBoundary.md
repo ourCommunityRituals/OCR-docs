@@ -292,6 +292,10 @@ OER answers cross-product questions that no single product database can answer. 
 | Email address or contact info of any attendee | Prohibited — Class X |
 | Raw event rows from a specific brand (cross-tenant) | Prohibited — Invariant #9 |
 | Any query whose answer exposes a FORMS_DB field | Prohibited — Invariant #1 |
+| A ranking or score of a named venue or brand, used to steer sponsors or buyers | Prohibited — the floor protects people, not venues (owner, 2026-12-02) |
+| Any output finer than the corridor (res 7) cell for anyone but the venue's own admin | Prohibited — place grain stays at the corridor |
+| A trend or forecast sold to, or tuned for, a paying customer before noise rules exist | Prohibited — OSE ADR-026 rule A |
+| Any use of OER output to change what an attendee sees or is offered | Prohibited — no personalisation, at any tier |
 
 ### 7.1 Place reference data (static; no data edge, one code edge)
 
@@ -361,6 +365,7 @@ Confirm the field does not appear in any row of the prohibited patterns table. I
 | 2026-11-24 | Proposed amendment for OSE-2216: a weekly corridor flow dataset (source res 7 cell, destination res 7 cell, event type, scans on posters, floored and rounded to 5) for the NCR layers; no person-level field; counts stay at corridor grain. Adds one row to section 4.1 and section 4.1.2. Awaiting PO review | OCR-docs branch `claude/project-thread-boyi9m` (draft PR) | Claude Code, for the PO |
 | 2026-11-30 | Proposed amendment, section 4.1.3: one corridor-grain check-in total (the "action" input, OSE-2259), built and floored inside OSE from `FORMS_DB` check-ins; no `FORMS_DB` field crosses; at least 3 events and 2 organizers per row (3 for a season), no organizer above 80%; leftover rule (OSE ADR-026 rule E). Proposed only; nothing emits | this PR | Claude Code (data scientist), for the owner |
 | 2026-11-30 | Section 7.1: static place reference data OER may hold (ACS population per res 7 cell, shared with OSE ADR-025; USDA RUCA class per cell; four provisional place classes; missing cell = sparsest); one hub package, code edge C2; no data edge; a new question row in section 7. Part of OSE-2266 | this PR | Claude Code (data scientist), for the owner |
+| 2026-12-02 | Four more refused questions in section 7 (venue or brand ranking to steer sponsors, output finer than the corridor cell, paid-customer trends before noise rules, attendee personalisation). Rule only; nothing emits | this PR | Claude Code, for the owner |
 
 ---
 
