@@ -256,7 +256,11 @@ edges:
     what: >
       Corridor check-in totals: period, H3 res 7 cell, uec_code, checkins,
       events_contributing (a band: 3-4, 5-9, 10+). Built and floored inside OSE from FORMS_DB
-      check-ins; no FORMS_DB field, row, key or id crosses.
+      check-ins; no FORMS_DB field, row, key or id crosses. This is the only
+      check-in feed. A per-event count, or a per-event count by cell, is not
+      this edge and is not allowed: one event in a cell is one organizer's row.
+      The saturation list joins this edge with place data (C2) inside OER, so
+      the list is an OER output, not a further feed from OSE.
     privacy_class: A
     floor: >
       Each event's part floored before the sum, row withheld under 5,
