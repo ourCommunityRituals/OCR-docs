@@ -12,6 +12,7 @@
 > 6. **Left open on purpose:** one public map that spans brands. (Open questions.)
 > 7. Place data is static, versioned and PR-only through hub code edge C2; C2 (to: ose, oer) and boundary 7.1 must first be amended in a separate brain PR to add OW and a recipe table (stated as a prerequisite); **no new data edge**. (Decision 4.)
 > 8. The measured numbers in Context, with a committed script and SHA-256-pinned inputs in `docs/adr/ADR-015-evidence/`.
+> 9. **Follow-up (proposed, not approved):** partner place layers, such as a sustainability map of local shops, as the reference use case: a layer on the free outline base map, counted by res 7 cell, self-hosted, partner brand generic until written permission. (Follow-ups.)
 
 **Status:** Proposed
 **Date:** 2026-12-03
@@ -108,6 +109,12 @@ Count a cell in every town that touches it.
 - **The bleed split** (decision 6) awaits Matt.
 - **hexMaps wording:** one line to add later ("one grain per surface; nested follows rule E") so the standard and this ADR do not read as different.
 - **OSE AGENTS.md invariant 3** still states an older resolution range than hexMaps rule 1 and ADR-011. That is a separate change that needs the 5+ loop review.
+
+## Follow-ups
+
+- **Reference use case: partner place layers (proposed, not yet approved).** Matt tied a sustainability map of green shops, recycling, composting and restaurants run by a Chicago nonprofit (message `cmsg_01Mckjt4gq4cVKYEJcWE1uymJ4YKtecMBw3BhmPcBsXqwu`, "this is where this neighborhood maps") to these maps. The shape it points at: a partner's places are one more layer in the layer registry (ADR-013), drawn on top of the free town-outline base map (decision 5), counted by res 7 cell as listings (decision 3 allows listings to overlap; a count under 5 shows as "Fewer than 5", and a strip with fewer than 5 listings is reach only, decision 6). Layers are self-hosted by us, with no third-party map embed and no visitor data sent to an outside host. The partner's brand stays generic in any public text until written permission exists.
+- **What this does not settle:** whether the partner agrees at all; their data licence (none is stated on their page as far as the project has read, so permission comes first); whether a partner's place table needs its own entry in `ocr-docs-brain/data-edges.yaml` (an outside source is not an edge between two products, but it must be listed or ruled out before any import); and how well their map covers the South Side and the six nodes (the research fellow is checking).
+- The two edge amendments named under Decision 4 (C2 to OW, and a recipe table in boundary 7.1) and the seven dry runs remain to be done.
 
 ## Implementation Notes
 
