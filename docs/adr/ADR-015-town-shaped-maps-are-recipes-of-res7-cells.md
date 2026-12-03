@@ -5,13 +5,13 @@
 > Claims this PR adds, for the reviewer to check each against its evidence:
 >
 > 1. A town map is a named, versioned **recipe**: a set of res 7 cells, each with a role (core, edge, catchment), plus an outline polygon. (Decision 1.)
-> 2. Counts are shown **only at res 7, whole cells, floor each cell then add, never prorated**. (Decision 2.)
+> 2. Counts are shown **only at res 7, whole cells, floor the source parts, floor each cell, then add, never prorated**. (Decision 2.)
 > 3. For counts, each cell has **one owner by plurality** (partition), or recipes **nest** under rule E of OSE ADR-026 for people-count recipes. Only shapes and listings may overlap. (Decision 3.)
 > 4. **Town outlines are the free baseline: the base map, free for everyone.** Matt's ruling, message `cmsg_01Mckjt4gq4cVKYEJcWE1uymMygR6LVSP8Z8xPK8ZA75ur` (3 Dec 2026). (Decision 5.)
 > 5. **Proposed, not yet approved:** the bleed split (reach versus ownership). Matt has not answered it. (Decision 6.)
 > 6. **Left open on purpose:** one public map that spans brands. (Open questions.)
-> 7. Place data is static, versioned and PR-only through the existing hub code edge C2, extended by one table; **no new data edge**. (Decision 4.)
-> 8. The measured numbers in Context, each with its method.
+> 7. Place data is static, versioned and PR-only through hub code edge C2; C2 (to: ose, oer) and boundary 7.1 must first be amended in a separate brain PR to add OW and a recipe table (stated as a prerequisite); **no new data edge**. (Decision 4.)
+> 8. The measured numbers in Context, with a committed script and SHA-256-pinned inputs in `docs/adr/ADR-015-evidence/`.
 
 **Status:** Proposed
 **Date:** 2026-12-03
@@ -27,33 +27,33 @@ The rules this must live inside already exist:
 
 - hexMaps rule 1: public maps use res 7 or coarser. Rule 3: the floor is K=5, and a total is the sum of parts each floored at the poster-hour. Rule 4: "not enough yet" is a readiness state. Rules 6 and 7: no named/anonymous split, and no cross-product cell except from OER. Rule 10: server-rendered SVG, no client fetch.
 - ADR-011: H3 resolution by signal. ADR-013: one layer-map component with a layer registry. ADR-025: density-aware, coarsest is safest. OSE ADR-026: floors, with rule B (`floorTotalOfParts`) and rule E (the leftover and nesting rule), still proposed.
-- Brain invariants #1 (anonymous id), #2 (geo resolution), #5 (tier equity), #6 (inert monetization), #7 (aggregate only), #9 (tenant isolation), #25 (sponsor share covenant: equal rotation) and #30 (honesty lexicon).
+- Brain invariants #1 (anonymous id), #2 (geo resolution), #5 (tier equity), #6 (inert monetization), #7 (aggregate only), #9 (tenant isolation), #25 (sponsor share covenant: size, slot and logo treatment uniform; paid frequency share allowed, subject to the guaranteed local floor and the premium cap) and #30 (honesty lexicon).
 
-Real town boundaries do not follow the H3 grid. I measured how badly (method: real polygons sampled on a grid of about 75 m by 78 m, each sample point assigned to an H3 cell with h3-js 4.5.0; areas outside this set of six were not counted):
+Real town boundaries do not follow the H3 grid. I measured how badly. Method: real polygons sampled on a grid of about 75 m by 78 m, each sample point assigned to an H3 cell with h3-js 4.5.0. The script, the pinned inputs (SHA-256) and the output are in `docs/adr/ADR-015-evidence/` and re-run with one command. An earlier session run gave 8 res 7 cells for Gresham + Ashburn and slightly different shares; the committed script is the record and its output is the table below. Areas outside this set of six were not counted:
 
 | Area | Res 7 cells touched | Res 6 cells touched | Share of the area owned by its plurality res 7 cell set |
 |---|---|---|---|
 | Blue Island | 9 | 3 | 100% |
-| Beverly | 6 | 3 | 93% |
-| Gresham + Ashburn | 8 | 3 | 78% |
+| Beverly | 6 | 3 | 83% |
+| Gresham + Ashburn | 12 | 3 | 89% |
 | Evergreen Park | 5 | 3 | 91% |
-| Oak Lawn | 11 | 4 | 89% |
-| Mt. Greenwood | 6 | 1 | 60% |
+| Oak Lawn | 11 | 4 | 90% |
+| Mt. Greenwood | 5 | 1 | 60% |
 
-"Share owned" is the plurality-owner coverage at res 7, relative to these six areas only. Sources: Chicago community-area polygons (a public GitHub copy) for Beverly, Mt. Greenwood and Gresham plus Ashburn; ZIP polygons (60406, 60805, 60453, 60454) as a stand-in for the three suburbs, so their cell counts are generous. The scripts and polygon data are in the author's session scratchpad and the results are in `team/state/map-cells-bloodraven.md` (project files, not in this repo). They should be re-derived by the reviewer before anyone relies on them. Res 6 is about 36 km², res 7 about 5.2 km², res 9 about 0.1 km² (H3 cell area; res 6 is 7 times res 7).
+"Share owned" is the plurality-owner coverage at res 7, relative to these six areas only. Sources and the three-suburb caveat (ZIP polygons stand in for village limits, so their counts are generous) are in the evidence folder's README. The Gresham + Ashburn count includes three cells with only a few samples each. Res 6 is about 36 km², res 7 about 5.2 km², res 9 about 0.1 km² (H3 cell area; res 6 is 7 times res 7).
 
 Two things follow. A town is several res 7 cells, so a count per town is a sum of floored cells. And a single cell can mix two towns (Mt. Greenwood's best cell holds only 60% of it), so a count for "this cell" cannot honestly be called one town's count.
 
-The research that produced this decision is `team/anticipate/town-shaped-maps/synthesis.md` (project files), six lenses folded into one.
+The research behind this decision is the project's town-shaped-maps synthesis (six lenses folded into one); it is not part of this repo.
 
 ## Decision
 
 1. **A town map is a recipe.** A recipe is a named, versioned set of res 7 cells, each with a role (core, edge or catchment), plus an outline polygon. The recipe is data; the one layer-map component (ADR-013) draws it as one more layer.
-2. **Counts only at res 7, whole cells, floor then add.** A count shown for a recipe is the sum of its cells' counts, each cell floored first (`floorTotalOfParts`, hexMaps rule 3). Counts are never prorated across a cell boundary. The outline polygon is drawn at any resolution but carries no numbers. The catchment carries no counts.
-3. **One owner per cell for counts.** Cells are partitioned between recipes by plurality of area. Where a recipe needs a people count of a place nested inside another (a neighbourhood inside a town), recipes nest as a laminar family and the leftover follows rule E of OSE ADR-026. Overlap between recipes is allowed only for shapes and listings, never for people counts. A cell that no recipe owns shows no recipe count.
-4. **Place data is static, versioned and PR-only.** Recipes, outlines and catchments are reference data like boundary doc 7.1 and reach OSE and OW through the existing hub code edge C2, extended by one table. No new data edge is added. A catchment is declared or comes from public data; a later, optional, sealed seasonal poster-flow shape is allowed (boundary doc 4.1.2). A catchment is never inferred from where a person came from.
+2. **Counts only at res 7, whole cells; source floor, cell floor, then add.** A count shown for a recipe is the sum of its cells' counts. Each cell count is itself built from source parts already floored at the poster-hour (hexMaps rule 3, `floorTotalOfParts`); the per-cell floor of 5 is applied on top of that and never replaces it, so two sub-floor parts of 3 in one cell stay 0, not 6. Recipe totals consume those floored cell counts. Counts are never prorated across a cell boundary. The outline polygon is drawn at any resolution but carries no numbers. The catchment carries no counts.
+3. **One owner per cell for counts.** Cells are partitioned between recipes by plurality of area. Where a recipe needs a people count of a place nested inside another (a neighbourhood inside a town), recipes nest as a laminar family and the leftover follows rule E of OSE ADR-026. A cell has exactly one owner among recipes that do not nest; a containing recipe's total includes its nested recipes' cells by rule E (ancestor aggregation), and that is the only case where one cell feeds two people-count totals. Overlap between non-nested recipes is allowed only for shapes and listings, never for people counts. A cell that no recipe owns shows no recipe count.
+4. **Place data is static, versioned and PR-only.** Recipes, outlines and catchments are reference data like boundary doc 7.1 and reach OSE and OW through the hub code edge C2. **Prerequisites, not done here:** C2 today lists `to: [ose, oer]` (data-edges.yaml, edge C2) and boundary doc 7.1 permits only the ACS and RUCA tables, so before any build a separate brain PR must add OW as a recipient and a recipe table to C2 and to 7.1. This ADR does not make that change. No new data edge is added. A catchment is declared or comes from public data; a later, optional, sealed seasonal poster-flow shape is allowed (boundary doc 4.1.2). A catchment is never inferred from where a person came from.
 5. **Town outlines are the free baseline.** The outline of a town is the base map and is free for everyone. Paid tiers may add layers on top (invariant #5: tiers gate features, never privacy, counts or the required parts of a surface). Matt's ruling, `cmsg_01Mckjt4gq4cVKYEJcWE1uymMygR6LVSP8Z8xPK8ZA75ur`.
-6. **Bleed is split into reach and ownership. PROPOSED, NOT YET APPROVED.** Matt has not answered this. The proposal: *ownership* (counts, partitioned, one owner per cell) is separate from *reach* (which events, listings and sponsors may show on a neighbouring town's map, which may overlap, and which carries no numbers). Named border strips are their own disjoint recipes. A sponsor's depth into a neighbouring recipe is chosen from the options the recipe offers, capped per recipe. Distance is never a weight on a sponsor's share of rotation (invariant #25). Each event shows on a neighbour's map only with per-event two-sided consent (invariant #6). A strip with fewer than 5 listings is reach only. If Matt rejects this split, decisions 1 to 5 stand without it.
+6. **Bleed is split into reach and ownership. PROPOSED, NOT YET APPROVED.** Matt has not answered this. The proposal: *ownership* (counts, partitioned, one owner per cell) is separate from *reach* (which events, listings and sponsors may show on a neighbouring town's map, which may overlap, and which carries no numbers). Named border strips are their own disjoint recipes. A sponsor's depth into a neighbouring recipe is chosen from the options the recipe offers, capped per recipe. A sponsor's depth into a neighbouring recipe never changes the covenant: size, slot and logo stay uniform, and the local floor and premium cap hold per recipe (invariant #25). Distance is never a weight on a share, and a recipe's depth option is never sold as a position. Each event shows on a neighbour's map only with per-event two-sided consent (invariant #6). A strip with fewer than 5 listings is reach only. If Matt rejects this split, decisions 1 to 5 stand without it.
 7. **Dry runs come before any build.** Seven recipes (the six nodes and Sawyer) are drawn as dry runs against real cell data to test the rules; nothing ships until the dry runs are reviewed. Matt said yes to dry runs on 3 Dec 2026.
 
 ## Alternatives Considered
