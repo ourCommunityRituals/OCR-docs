@@ -10,7 +10,7 @@
 > 4. The fallback is seamless for the visitor and never silent for OCR: each fallback is counted, by reason, in aggregate. (Decision 4.)
 > 5. The gateway key is served from OSE's own origin with the page, never fetched from the relay. (Decision 5.)
 > 6. Rate limits and bot checks stop depending on the visitor's IP for calls that arrive through OHTTP. (Decision 6.)
-> 7. No data edge is added: the relay is a transport hop run by an outside operator, not an OCR product, and `data-edges.yaml` lists links between products only. (Decision 7.)
+> 7. No data edge is added: the relay is a transport hop run by an outside operator, not an OCR product, and `data-edges.yaml` lists links between products only. An outside-operators register is proposed for a separate brain PR. (Decision 7.)
 
 **Status:** Proposed
 **Date:** 2026-12-03
@@ -36,11 +36,11 @@ OSE runs on Cloudflare, so Cloudflare is the natural gateway, and the relay must
 
 1. **Most private first, every time, on every network.** OHTTP is the default. The shim does not remember a fallback: each page load, and each change of network the browser reports, starts again from the top, so a visitor who moves from a network that blocks the relay to one that allows it is back on OHTTP at once. Each anonymous call tries, in order: (a) OHTTP through the chosen relay to the OHTTP gateway in front of OSE; (b) plain HTTPS to OSE, with the post-quantum key agreement Cloudflare already offers on TLS 1.3. If a more private option becomes available later, it goes above (a) by a new ADR.
 2. **What OHTTP covers.** The calls a page makes after it loads: QR scan confirmation, check-in, vote, and the map and events reads. A browser's own page load cannot go through OHTTP, so the first load of a page (including the page a QR code opens) is always plain HTTPS to OSE. OHTTP therefore stops what a visitor does on the page (which event, which vote, which cells of the map) from arriving at OSE alongside their IP. It does not hide from the edge that some IP opened the page, and because the edge and the gateway are the same operator, this ADR does not claim the two can never be matched up. Encapsulated requests and responses are padded to fixed size buckets so their sizes say less about what they are. A service worker could route later page loads too; that is left for a follow-up because it cannot help a first visit.
-3. **Seamless means the visitor never waits on a failed relay.** The shim falls back to HTTPS when the browser lacks what OHTTP needs, when the relay does not answer within a short timeout, or when the relay or gateway returns an error. The visitor sees the same page and the same result either way, and the call is never sent twice with side effects (writes carry the same idempotency key on both paths, and the gateway refuses a replayed write).
+3. **Seamless means the visitor never waits on a failed relay.** The shim falls back to HTTPS when the browser lacks what OHTTP needs, when the relay does not answer within a short timeout, or when the relay or gateway returns an error. Reads fall back freely. A write (check-in, vote) falls back to HTTPS only when the OHTTP attempt cannot have reached the gateway, such as no browser support or a refused connection; once a write may have been sent, it is retried only over OHTTP, and the visitor is asked to try again if that fails. Each write carries a random idempotency key, made fresh per action and never stored with `ose_anon`, and the gateway refuses a replayed write.
 4. **Never silent.** Every fallback is counted in aggregate by reason (no support, timeout, relay error, gateway error), never with an IP, an id or an event, and every published count follows the under-5 floor. The share of calls on each path is a health signal the Wall watches. A sustained rise in fallbacks is an alert, because a network that blocks the relay can force every visitor onto HTTPS.
 5. **The key comes from OSE, not the relay.** The gateway's key configuration is served by OSE from its own origin, inside the page or a same-origin file, and pinned by its key id. The shim never accepts a key configuration from the relay or from a third host. Rotating the key is a normal OSE deploy.
 6. **Rate limits and bot checks do not depend on the IP for OHTTP calls.** Behind the gateway, OSE no longer sees the visitor's IP, which is the point. OSE's current read and edge limits key on the IP, so for calls that arrive through the gateway they key instead on signals that are not a person: the relay's own per-client limit (written into the relay agreement), per-route and per-event budgets, and the anonymous `ose_anon` token where a route already uses it. Plain HTTPS calls keep today's limits. Calls on the OHTTP path carry no identifier that was first issued over a plain HTTPS response: read calls send no `ose_anon` token at all, and a write sends it only where the route already requires it. Bot checks (Turnstile, dark today) stay on the HTTPS path only until a privacy-preserving token (Privacy Pass) is chosen by a later ADR.
-7. **No new data edge.** The relay carries encrypted requests it cannot read and holds no OCR data. It is an outside operator, not a product, so it is not a row in `data-edges.yaml`. It is instead a named outside host, listed with the operator and the agreement, wherever Matt's ruling on the 27 Nov outside-host rule is recorded.
+7. **No new data edge.** The relay carries encrypted requests it cannot read and holds no OCR data. It is an outside operator, not a product, so it is not a row in `data-edges.yaml`. It is instead a named outside host. A small register of outside operators, `ocr-docs-brain/outside-hosts.yaml`, is added in a separate brain PR, with Cloudflare and Fastly as its first rows: what each sees, the agreement, and Matt's ruling. It doubles as the processor list the GDPR standard needs.
 8. **Off by default until proven.** The shim ships behind a flag that is off on production and on staging until the staging chain shows both paths green: born-red tests for each fallback reason, for the pinned key, and for the limits in decision 6. It must not change any existing staging test while off.
 
 ## Alternatives Considered
@@ -70,8 +70,8 @@ One vendor, one contract, simplest to run.
 ### Positive
 
 - For calls after the page loads, the action and the IP no longer arrive together at OSE, so OSE stores, logs and sees neither pairing in normal running.
-- The fallback keeps every visitor working on any browser and any network.
-- A measured protocol mix gives the research arm and sponsors an honest, checkable privacy claim.
+- The fallback keeps every visitor working on any browser and any network. A write in the rare case where its first try may have reached the gateway asks the visitor to try again instead of switching paths.
+- A measured protocol mix tells the team how often visitors get the most private path. Nothing about it is said publicly before the privacy finish line.
 
 ### Negative
 
@@ -88,7 +88,7 @@ One vendor, one contract, simplest to run.
 
 ## Implementation Notes
 
-- Order: this ADR, then the Fastly relay agreement (price, per-client limits, no log sharing with Cloudflare), then OSE code (shim, gateway route, limits, counters) behind a flag, with born-red tests at both layers.
+- Order: this ADR, then the outside-hosts register, then a data processing agreement with Fastly (price, per-client limits, no logs kept beyond what running the relay needs, no log sharing with Cloudflare), then OSE code (shim, gateway route, limits, counters) behind a flag, with born-red tests at both layers.
 - Affected repos: ourSharedEvents first; ourSharedMagnets and the hub's shared client code later.
 - Brain invariants touched: #1 (anonymous id). A new invariant may be proposed once built ("an anonymous call never carries the visitor's IP to the gateway's operator").
 - The threat review (collusion, forced downgrade, key pinning, limits) is held privately by the security lead and does not go in this repo.
