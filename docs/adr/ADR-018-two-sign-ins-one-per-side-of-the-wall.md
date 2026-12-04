@@ -35,7 +35,8 @@ Matt's question: since OCR is infrastructure, can a person sign in to whichever 
 The forces:
 
 - **The three choices must stay intact.** (1) Not take part and not be tracked. (2) Click anonymously and keep a league or group, with no privacy given up. (3) Plant a flag. Accounts exist only for choice 3 and for people who run or fund things.
-- **Invariants:** 1 (Anonymous ID), 4 (no cookies on public surfaces, OSE), 8 (bounded PII), 9 (tenant isolation), 22 (no cross-product imports), 24 (auditability), 26 (explicit identity). `ocr-docs-brain/architectural-invariants.yaml`.
+- **Invariants:** 1 (Anonymous ID), 8 (bounded PII), 9 (tenant isolation), 22 (no cross-product imports), 24 (auditability), 26 (explicit identity). `ocr-docs-brain/architectural-invariants.yaml`.
+- **OSE's own cookie rule** (`ourSharedEvents/AGENTS.md`, Invariants rule 4, which it maps to brain invariant 1): no cookies on public surfaces, except the anonymous `ose_anon` token on `/q` and the forms routes and the edge's `cf_clearance`. This is a different numbering from the brain's; brain invariant 4 is NCR Data Accumulation and is not about cookies.
 - **No outside scripts or visitor IPs to outside hosts** on public pages, except the Fastly relay (ADR-016, `outside-hosts.yaml`).
 - **Payments are Stripe**, and only the paying side pays (ADR-017).
 - **Tiers never gate security or privacy.**
@@ -65,7 +66,7 @@ The forces:
 3. **Each side signs in the same way.**
    - **Passkeys by default (WebAuthn), no passwords.** Recovery is a single-use link to the account's email plus printed recovery codes; an owner is asked to name a second person who can recover them.
    - **We own the login.** Each side's identity service is an OpenID Connect provider for its own apps, built on audited open-source libraries on Workers. No outside identity vendor in the path: one would be a new operator who sees every host's email and sign-in times, and needs a row in `outside-hosts.yaml` and Jon's clearance first.
-   - **The sign-in page is on the identity service's own origin,** so no public page of any app sets or reads a sign-in cookie. An app session for an admin surface is a short-lived cookie scoped to the admin path (to be proven by test; Open question 6).
+   - **The sign-in page is on the identity service's own origin,** so no public page of any app sets or reads a sign-in cookie. An app's admin session lives on a **cookie-isolated admin host** of its own (a separate host name that serves the admin pages and the admin APIs together). Host-only cookies on that host never reach the public host, and the public host's `ose_anon` cookie (which is `Path=/` today) never reaches the admin host. A path-scoped cookie is not enough: OSE's admin APIs live under `/api/v2/admin/...`, not under one admin path, and a returning visitor's `ose_anon` would ride along to `/admin`. Moving OSE's admin onto its own host is a prerequisite step (Implementation Notes), and the test list includes the returning-visitor case (Open question 6).
    - **The token carries only:** an opaque id (one per person per side, never the email), the `brand_id`, and the role. This replaces the email key in OSE's memberships, in the build.
    - **Roles are one ladder, issued by the side's identity service and enforced by each app** (D6): super admin, admin, junior admin, read-only. An app may narrow a role and never widen it. Brand scope is checked inside the app on every by-id call (invariant 9). Delegated roles are an Anchor feature as Matt ruled; **passkeys, audit, owner protection and isolation are the same at every tier.** OA's owner, editor and viewer map to this ladder (Open question 3).
 
@@ -109,9 +110,9 @@ The forces:
    | **Config** | A brand's looks (skin `.md`), tier limits | OA writes to OSE and OW over their APIs with a brand-scoped service token; each product checks, stores and refuses what breaks its rails (E11, E12; read back by E13, E14) | The brand file and its check live in ourAirwaves `config/` and run on every PR. A run-time push, not a build-time read |
    | **Assets** (logos, images) | Not carried today | A new road, proposed in Open question 8: a brand's asset is checked by each product (type, size, safe-image rule) and served from that product's own storage | Content hash, so a change is visible and can be rolled back |
 
-   **The one rule:** only looks, limits and code cross. **People's data never crosses a road.** What leaves a product about people is a count or a SharedReport, and only along a link listed in `data-edges.yaml`. The sign-in passes only an opaque id, a brand and a role.
+   **The one rule:** only looks, limits and code cross. **People's data never crosses these three roads.** Anything about people that does leave a product (a count, a SharedReport, or the consented signals the existing OER boundary registers, such as per-curation and per-consent ids in `docs/architecture/OCR_ARCHITECTURE_oerAggregationBoundary.md`) travels only along a link listed in `data-edges.yaml`. This ADR does not change those registered exports. The sign-in passes only an opaque id, a brand and a role.
 
-10. **Edges to add before any code** (OA `CLAUDE.md` rule): each side's apps reading their own side's public signing keys. Both are inside a side and none crosses the wall. They are written in a follow-up PR once Matt accepts this ADR, not here.
+10. **Edges to add before any code** (OA `CLAUDE.md` rule). The inventory is every identity flow, with direction and permitted fields, not only key reads: (a) inside the OSE side, apps read that side's public signing keys; (b) inside the OW side, apps read OA's public signing keys; (c) OA to OW at sign-in, an opaque id, a brand id and role names, nothing else (E12 today carries looks and limits only, so this is a new edge or an extension of it); (d) brand pairing, OSE to OA over E11, a brand-scoped service token and an opaque actor id; (e) export and erasure requests fanning out inside a side, id and request type only, no profile data. None crosses the wall between the sides. They are written in a follow-up PR once Matt accepts this ADR, not here.
 
 ## Alternatives Considered
 
@@ -199,14 +200,14 @@ The hand-off keeps an in-app *feel* (same tab, same look under ADR-014, a "back 
 | Unawareness | A person does not know what is linked | Plain screens say what each side holds; the account page lists apps and roles |
 | Non-compliance | 18+, GDPR access and erasure | Erasure and export per side, fanning out to that side's apps; 18+ at creation |
 
-**Not covered here:** anonymous attendees (no account, so only invariants 1 and 4 apply), and Jon's own review (below).
+**Not covered here:** anonymous attendees (no account, so only invariant 1 and OSE's cookie rule apply), and Jon's own review (below).
 
 ## Implementation Notes
 
 No code in this PR. Proposed order, each step its own story with tests watched failing first:
 
 1. Accept this ADR, add the in-side edges (Decision 10), and update OA's account design for the narrowed D1.
-2. OSE-side identity service with passkeys and recovery, behind a staging flag; Jon reviews before anything uses it. Then OSE admin accepts its tokens next to Cloudflare Access; migrate memberships from email to opaque id; remove the email key.
+2. Move OSE's admin pages and admin APIs onto a cookie-isolated admin host. OSE-side identity service with passkeys and recovery, behind a staging flag; Jon reviews before anything uses it. Then OSE admin accepts its tokens next to Cloudflare Access; migrate memberships from email to opaque id; remove the email key.
 3. OW-side sign-in in OA, with OW accepting its tokens.
 4. Brand pairing (OSE admin approves OA for a brand), then Stripe customers and webhooks in OA, then limits over E11 and E12.
 5. Enterprise OIDC or SAML, last.
@@ -225,7 +226,7 @@ Checks that would enforce it, none of which exist yet: no public route reads or 
 3. **Role names.** Your ladder against OA's owner, editor, viewer. Recommendation: owner becomes admin with billing, editor becomes junior admin, viewer becomes read-only, super admin stays OCR's alone.
 4. **Does an OSE-only host ever need an OA login?** Recommendation: no. They run events on the OSE side and pay by Payment Links as today; they only need OA to self-serve looks and subscriptions, and then the brand pairing links the two without joining the person.
 5. **Referees and scorekeepers.** Per-event codes today. Recommendation: keep codes for Local; ladder seats for Anchor and up.
-6. **Cookie scope on the shared OSE host.** Does a cookie limited to the admin path satisfy invariant 4? (Bloodraven and Jon.)
+6. **Cookie scope on the shared OSE host.** Does a cookie limited to the admin path does an admin host satisfy OSE's cookie rule (`AGENTS.md` rule 4), including the `ose_anon` and `cf_clearance` exceptions, and the returning-visitor case? (Bloodraven and Jon.)
 7. **The same-email risk.** Rate it, and say whether the sign-up screens need a stronger nudge or an alias option. (Jon.)
 8. **Does an Anchor's customization (logo, colours) follow them to every app automatically, or only where they opt in?** Today a skin carries no colour and no logo, and colours come only from the tokens, so the real question is **logos and images**, which have no road yet. Recommendation: opt in per app; a logo on OW (named, plant-your-flag) means something different from one on OSE (anonymous). The skin layout can follow by default because it holds no identity.
 9. **Is Cloudflare Access acceptable for staff only, with a hardware key?** (Jon.)
@@ -237,7 +238,7 @@ Checks that would enforce it, none of which exist yet: no public route reads or 
 - Matt, 4 Dec 2026: the message ids in claim 1.
 - `docs/proposals/PROPOSAL_ourAirwaves-self-serve.md` (D1 to D7).
 - ADR-010 (voluntary identity), ADR-012 (secrets by trust zone), ADR-014 (one visual language), ADR-016 (Oblivious HTTP), ADR-017 (Stripe).
-- Brain invariants 1, 4 (OSE), 8, 9, 22, 24, 26 in `ocr-docs-brain/architectural-invariants.yaml`; data edges C1, E11 to E14 in `ocr-docs-brain/data-edges.yaml`; `outside-hosts.yaml`.
+- `ourSharedEvents/AGENTS.md` Invariants rule 4 (cookies); brain invariants 1, 8, 9, 22, 24, 26 in `ocr-docs-brain/architectural-invariants.yaml`; data edges C1, E11 to E14 in `ocr-docs-brain/data-edges.yaml`; `outside-hosts.yaml`.
 
 ## Revisit Criteria
 
