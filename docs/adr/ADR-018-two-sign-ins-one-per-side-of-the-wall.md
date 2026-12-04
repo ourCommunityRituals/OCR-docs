@@ -6,10 +6,11 @@
 >
 > 1. Matt asked for a single sign-on layer, then ruled the shape on 4 Dec 2026: "Same login for OSE centric apps and a different one for OW themed" (`cmsg_01Mckjt4gq4cVKYEJcWE1uym3vnQC82oeUgn2eXiVRpQvU`; earlier asks `cmsg_01Mckjt4gq4cVKYEJcWE1uymNhE7a1JQqVUNpDKHs1zYUw`, `cmsg_01Mckjt4gq4cVKYEJcWE1uym5DEGYebegGtDUFjqMgZ6GP`, `cmsg_01Mckjt4gq4cVKYEJcWE1uym9s6gqSASe3NAnQ7kCEPPke`, and on config and assets `cmsg_01Mckjt4gq4cVKYEJcWE1uymApXdxx7KVbFebiK441Kkw9`). Everything beyond that ruling is a **proposal**.
 > 2. **This narrows a decided item.** OA's proposal D1 says "OA owns the business account and sign-in for both products" (yes on 2026-11-26, `docs/proposals/PROPOSAL_ourAirwaves-self-serve.md`, section 9). With two sign-ins, OA signs people in on the named side only, and reaches OSE for a brand through a brand-level pairing (Decision 6). The reviewer should confirm Matt means this.
-> 3. **Drift found.** ourSharedEvents keys admin memberships by email: `workers/oursharedevents/migrations/0050_add_admin_brand_memberships.sql` (`PRIMARY KEY (email, brand_id)`), in the same database as the anonymous side's events. Decision 3 addresses it. (Read from the migration only.)
+> 3. **Drift found.** ourSharedEvents keys admin memberships by email: `workers/oursharedevents/migrations/0050_add_admin_brand_memberships.sql` (`PRIMARY KEY (email, brand_id)`), in the same database as the anonymous side's events. Decision 3 addresses it, and **Matt agreed to the opaque id** ("yes", `cmsg_01Mckjt4gq4cVKYEJcWE1uym5hPUyrCdyEdE5ibcGoRnFz`). (Read from the migration only.)
 > 4. The hub carries **code and design** (`@ocr/ui`, `@ocr/tokens`, `@ocr/flags`, `@ocr/data-provider`, `@ocr/signals`, `@ocr/team`) pinned by exact SHA in `.ocr-hub-ref` (edge C1). It carries **no assets** and **no colour overrides** (a skin holds "nothing ... a colour, a link or a count": ourAirwaves `config/brands/example_brand.skin.md`, line 11). Looks and limits are **pushed by OA over the API** (E11, E12), not read at build time. Decision 9.
 > 5. Two of the product placements differ from what was first suggested (ourSharedPulse and ourSharedRecords); see Decision 2 and Open question 2.
-> 6. No data edge is added in this PR (Decision 10).
+> 6. Decision 11 (new): the OSE side gets its own self-serve console, so OA is not the front door for OSE-side clients. This narrows D1 further and is Matt's question, not yet his decision.
+> 7. No data edge is added in this PR (Decision 10).
 
 **Status:** Proposed
 **Date:** 2026-12-04
@@ -113,6 +114,13 @@ The forces:
    **The one rule:** only looks, limits and code cross. **People's data never crosses these three roads.** Anything about people that does leave a product (a count, a SharedReport, or the consented signals the existing OER boundary registers, such as per-curation and per-consent ids in `docs/architecture/OCR_ARCHITECTURE_oerAggregationBoundary.md`) travels only along a link listed in `data-edges.yaml`. This ADR does not change those registered exports. The sign-in passes only an opaque id, a brand and a role.
 
 10. **Edges to add before any code** (OA `CLAUDE.md` rule). The inventory is every identity flow, with direction and permitted fields, not only key reads: (a) inside the OSE side, apps read that side's public signing keys; (b) inside the OW side, apps read OA's public signing keys; (c) OA to OW at sign-in, an opaque id, a brand id and role names, nothing else (E12 today carries looks and limits only, so this is a new edge or an extension of it); (d) brand pairing, OSE to OA over E11, a brand-scoped service token and an opaque actor id; (e) export and erasure requests fanning out inside a side, id and request type only, no profile data. None crosses the wall between the sides. They are written in a follow-up PR once Matt accepts this ADR, not here.
+
+11. **The OSE side gets its own self-serve console; OA is not the front door for OSE-side clients.** (Proposal; Matt asked the question, `cmsg_01Mckjt4gq4cVKYEJcWE1uym5hPUyrCdyEdE5ibcGoRnFz`.) Because OA is on the OW side, an OSE-side Anchor or Enterprise client cannot self-serve through it without crossing the wall. So the OSE side needs its own console: its looks (the "Page layouts" card in OSE admin and the skin `.md` format are the seed; OSE customization is by a solution engineer through Bruno today), its tier and limits, its team and roles on the ladder, and its payments. It is **not a second product**; it is the OSE admin growing a brand console.
+    - **Shared by code, never by data.** The console reuses the hub's design system and shared components (road 1) and the same skin format and checks, so OSE-side and OW-side consoles look and behave alike. Each reads and writes only its own side's data.
+    - **Payments stay split.** The OSE-side console takes payment through Stripe (ADR-017) with its own Stripe customers, held on the OSE side and labelled with the opaque id and brand id; OA holds OW-side customers. One Stripe company account, no shared customer.
+    - **One source of truth per brand.** A brand that is OSE-only is configured and billed in the OSE console. A brand that wants OSE and OW from one place pairs them (Decision 6) and picks **one** side as the source for tier and looks; the other receives them over E11 or E12. This narrows D1 further: OA is the front door for the OW side and for paired brands, not for every OSE client.
+    - **Not covered:** a full white-label deployment with a client's own domain (OA's fork path). Where that lives is an open question (Open question 12).
+    - **Why not make OA reach the OSE side with a client's OSE-side login?** It would put OSE-side identity inside an OW-side app and rebuild the join Decision 1 exists to prevent.
 
 ## Alternatives Considered
 
@@ -221,8 +229,8 @@ Checks that would enforce it, none of which exist yet: no public route reads or 
 
 ## Open questions for Matt
 
-1. **Where does the OSE-side sign-in live?** Recommendation: its own small service and database inside the ourSharedEvents repo, separate from `DB` and `FORMS_DB`.
-2. **Two placements differ from the first list.** ourSharedPulse has no sign-in now and, by its own rule, cannot share the OSE login; ourSharedRecords holds stories named by consent, so it belongs on the OW side. Agree?
+1. **Where does the OSE-side sign-in live?** Recommendation: its own small service and database inside the ourSharedEvents repo, separate from `DB` and `FORMS_DB`. **Matt, 4 Dec 2026: "1 makes sense"** (`cmsg_01Mckjt4gq4cVKYEJcWE1uym5hPUyrCdyEdE5ibcGoRnFz`). His follow-up is Decision 11.
+2. **Two placements differ from the first list.** ourSharedPulse has no sign-in now and, by its own rule, cannot share the OSE login; ourSharedRecords holds stories named by consent, so it belongs on the OW side. Agree? **Matt, 4 Dec 2026: "agreed"** (same message, his point 3).
 3. **Role names.** Your ladder against OA's owner, editor, viewer. Recommendation: owner becomes admin with billing, editor becomes junior admin, viewer becomes read-only, super admin stays OCR's alone.
 4. **Does an OSE-only host ever need an OA login?** Recommendation: no. They run events on the OSE side and pay by Payment Links as today; they only need OA to self-serve looks and subscriptions, and then the brand pairing links the two without joining the person.
 5. **Referees and scorekeepers.** Per-event codes today. Recommendation: keep codes for Local; ladder seats for Anchor and up.
@@ -232,6 +240,7 @@ Checks that would enforce it, none of which exist yet: no public route reads or 
 9. **Is Cloudflare Access acceptable for staff only, with a hardware key?** (Jon.)
 10. **Does the sign-in page need the Oblivious HTTP relay?** It is for named business users, not visitors, so recommendation: no. (Jon.)
 11. **Confirm the OW designations** (Contributor, Creator, DJ): the nesting, who may grant each, and the permissions in the table. Recommendation: nested, granted by the person themselves for Contributor and Creator, and by an admin of the brand (or the person on request) for DJ. Music is off at launch, so there is no rush.
+12. **Where does a full white-label deployment live** (a client's own domain, own copy)? Today OA's CLAUDE.md puts it in OA, which is OW-side. Recommendation: decide when the first client asks; it needs its own pair of sign-ins either way.
 
 ## References
 
