@@ -132,5 +132,22 @@ with tempfile.TemporaryDirectory() as t:
                         '--product-id', 'wkrpp'], capture_output=True, text=True)
     check('an unknown product id is an execution error (2)', p.returncode == 2, p.stdout + p.stderr)
 
+with tempfile.TemporaryDirectory() as t:
+    root = Path(t) / 'round3'
+    root.mkdir()
+    brain, repo = build(root, [
+        {'id': 1, 'test_file': 'tests/red-team/', 'owner': True, 'applies': '[ocr]'},
+    ], ['pkg/tests/red-team/a.invariant.spec.ts'], 'run: tests/red-team/')
+    (brain / 'product-registry.yaml').write_text(
+        'products:\n  - product_id: ocr-docs\n', encoding='utf-8')
+    p = subprocess.run([sys.executable, str(SCRIPT), '--brain', str(brain), '--repo', str(repo),
+                        '--product-id', 'ocr-docs', '--json', str(root / 'o.json')],
+                       capture_output=True, text=True)
+    rep = json.loads((root / 'o.json').read_text())
+    check('ocr-docs product id selects invariants that say ocr', rep['applicable'] == 1, str(rep))
+    check('a directory declaration matches by suffix', rep['present'] == 1, str(rep['counts']))
+    check('specs under a declared directory are not undeclared',
+          rep['counts']['spec_not_declared'] == 0, str(rep['undeclared_specs']))
+
 print('FAILED: ' + ', '.join(FAILS) if FAILS else 'all contracts hold')
 sys.exit(1 if FAILS else 0)

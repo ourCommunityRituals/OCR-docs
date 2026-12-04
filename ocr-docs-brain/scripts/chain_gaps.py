@@ -41,6 +41,8 @@ import yaml
 
 TEST_GLOBS = ('*.spec.ts', '*.test.ts', '*.spec.js', '*.test.js', '*.test.py', 'test_*.py')
 SKIP_DIRS = {'node_modules', '.git', 'dist', 'build', '.wrangler', 'coverage'}
+# The brain's applies_to uses 'ocr' for the governance repo; the registry id is 'ocr-docs'.
+PRODUCT_ALIASES = {'ocr-docs': {'ocr-docs', 'ocr'}}
 GAP_KEYS = ('declared_no_test', 'test_not_in_ci', 'live_no_owner', 'spec_not_declared')
 
 
@@ -68,6 +70,9 @@ def analyse(brain: Path, repo: Path, product: str) -> dict:
     for p in files:
         by_name.setdefault(p.name, []).append(p)
     ci = workflow_text(repo)
+    all_rel = [p.relative_to(repo).as_posix() for p in files]
+    dirs_in_repo = {'/'.join(r.split('/')[:i]) for r in all_rel
+                    for i in range(1, len(r.split('/')))}
 
     def locate(token: str):
         """Repo files matching a declared path: the whole declared suffix must match,
@@ -86,7 +91,7 @@ def analyse(brain: Path, repo: Path, product: str) -> dict:
         if inv.get('status') == 'retired':
             continue
         # An empty applies_to is not a wildcard (#13 uses [] for central enforcement).
-        if product not in (inv.get('applies_to') or []):
+        if not (set(inv.get('applies_to') or []) & PRODUCT_ALIASES.get(product, {product})):
             continue
         tf = inv.get('test_file')
         row = {'id': inv.get('id'), 'status': inv.get('status'), 'test_file': tf,
@@ -107,8 +112,14 @@ def analyse(brain: Path, repo: Path, product: str) -> dict:
                 # Intentionally external: the owner repo's CI validates it (lives_in axis).
                 row['kind'] = 'external'
             elif token.endswith('/'):
-                row['present'] = (repo / token).is_dir()
+                # A directory matches by whole-path suffix; its spec files count as declared.
+                want = token.rstrip('/')
+                dirs = [d for d in dirs_in_repo
+                        if d == want or d.endswith('/' + want)]
+                row['present'] = bool(dirs)
                 row['in_ci'] = row['present'] and token in ci
+                for d in dirs:
+                    matched_paths.update(f for f in all_rel if f.startswith(d + '/'))
             else:
                 hits = locate(token)
                 matched_paths.update(h.relative_to(repo).as_posix() for h in hits)
