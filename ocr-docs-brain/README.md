@@ -23,6 +23,7 @@ This directory contains the machine-readable governance contracts for the OurCom
 | `corridor-definitions.yaml` | NCR hierarchy definitions. The six founding nodes, then Harbor Country as the network destination. Research comparators. Flywheel sequence. | 2 (Data Contract — corridor_id validation) |
 | `event-taxonomy.yaml` | All event types with UEC codes, category colors, product origins, and regulatory classifications. | 2 (Data Contract — event_type/uec_code validation), 3 (Regulatory Pool) |
 | `data-edges.yaml` | Every allowed link between products (data, shared code, governance), with its status, the date it started and what enforces it. A data link not listed is not allowed. An index: the field-level contract stays in `docs/architecture/OCR_ARCHITECTURE_oerAggregationBoundary.md`. | 2 (Data Contract) |
+| `outside-hosts.yaml` | Every outside operator that sees visitor traffic (Cloudflare, Fastly), what each can see, its agreement and Matt's ruling. A visitor-facing outside host not listed is not allowed. Also the GDPR processor list. ADR-016. | 2 (Data Contract) |
 | `bigquery-schemas/general.json` | BigQuery table schemas for the General regulatory pool. | 2 (Data Contract), 4 (Dataset Routing) |
 | `bigquery-schemas/hipaa.json` | BigQuery table schemas for the HIPAA regulatory pool. Includes de-identification pipeline spec. | 2, 3, 4 |
 | `bigquery-schemas/coppa.json` | BigQuery table schemas for the COPPA regulatory pool. Includes consent records and aggregation thresholds. | 2, 3, 4 |
