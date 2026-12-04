@@ -120,8 +120,8 @@ The forces:
     - **Payments stay split.** The OSE-side console takes payment through Stripe (ADR-017) with its own Stripe customers, held on the OSE side and labelled with the opaque id and brand id; OA holds OW-side customers. One Stripe company account, no shared customer.
     - **One source of truth per brand.** A brand that is OSE-only is configured and billed in the OSE console. A brand that wants OSE and OW from one place pairs them (Decision 6) and picks **one** side as the source for tier and looks; the other receives them over E11 or E12. This narrows D1 further: OA is the front door for the OW side and for paired brands, not for every OSE client.
     - **Not covered:** a full white-label deployment with a client's own domain (OA's fork path). Where that lives is an open question (Open question 12).
-    - **One application feel, built the way ADR-009 composes the hybrid.** ADR-009 (Proposed) already says the two products are never fused; OA composes and deploys them as pinned artifacts, and one seam guarantee keeps identified data off the anonymous surface. The same pattern fits here. A client sees **one application**: one design, one navigation bar, one set of components pinned from the hub. Behind it are two consoles on two origins, each with its own sign-in. Moving between them is a full page navigation (a link), never an in-page switch, an iframe or a shared session. The shell itself holds no sign-in, no token and no person data. A true single-page app holding both sessions at once is **not** allowed: it would be the one place where a person's two identities meet.
-    - **This splits OA's role in two.** ADR-009 makes OA the composition host (a shell that belongs to neither side). This ADR puts OA's account service on the OW side. They are two different jobs, and Open question 13 asks Matt to confirm the split.
+    - **Two separate applications, by Matt's choice (4 Dec 2026, `cmsg_01Mckjt4gq4cVKYEJcWE1uym6KrK7JTwsxw4N9i5EGqW3c`).** Self-service customization at Anchor and Enterprise level happens inside each side's own application. There is **no neutral shell** and no single "one application" that fronts both sides. Matt's reasoning, in his words: the wall is better kept as a structure of separate applications, a conservative approach rather than joining them for convenience, and it may be an upgrade to privacy. ADR-009's composition plane stays as it is for the hybrid deployment profiles; this ADR adds no new composition layer for sign-in or the consoles.
+    - **OA stays whole and OW-side.** OSE-side clients use their own OSE console; a client on both sides uses both, linked only by the brand pairing (Decision 6). They look alike because both are built from the same hub packages (road 1), never because they share a runtime, a navigation bar or a session.
     - **Why not make OA reach the OSE side with a client's OSE-side login?** It would put OSE-side identity inside an OW-side app and rebuild the join Decision 1 exists to prevent.
 
 ## Alternatives Considered
@@ -167,6 +167,7 @@ The hand-off keeps an in-app *feel* (same tab, same look under ADR-014, a "back 
 
 ### Positive
 
+- **The separation is itself a privacy property.** Two separate applications, two sign-ins and no shared shell leave no place where one running program holds both sides at once. This can later be said plainly in the pitch ("two applications, never joined"), but not publicly before the privacy finish line is met.
 - The anonymous side can honestly say it never learns who an admin is. Today it cannot (claim 3).
 - No one service can join the two sides' **identities**, and a break-in at one sign-in service reaches only that side's accounts. **Configuration authority is different:** a paired brand's OA service token can change that brand's looks and limits on the OSE side, so compromising OA can affect a paired OSE brand without touching any OSE-side account. That cross-side blast radius is accepted, limited to looks and limits (no person data, no roles, no sign-in), and the pairing token is revocable by the OSE-side admin at any time.
 - A host with several OSE-side apps signs in once; a flag-planter signs in once across OA and OW.
@@ -244,7 +245,7 @@ Checks that would enforce it, none of which exist yet: no public route reads or 
 11. **Confirm the OW designations** (Contributor, Creator, DJ): the nesting, who may grant each, and the permissions in the table. Recommendation: nested, granted by the person themselves for Contributor and Creator, and by an admin of the brand (or the person on request) for DJ. Music is off at launch, so there is no rush.
 12. **Where does a full white-label deployment live** (a client's own domain, own copy)? Today OA's CLAUDE.md puts it in OA, which is OW-side. Recommendation: decide when the first client asks; it needs its own pair of sign-ins either way.
 
-13. **Split OA into a neutral shell and an OW-side account service?** The shell (design, navigation, deployment profiles, ADR-009's composition) holds no identity. The account service (sign-in, billing, OW-side brands) is OW side. Recommendation: yes. The alternative is to keep OA whole and OW-side, which makes the "one application" feel for OSE clients a link out to OSE's console.
+13. **Neutral shell, or two separate applications?** **Matt chose separate applications** (`cmsg_01Mckjt4gq4cVKYEJcWE1uym6KrK7JTwsxw4N9i5EGqW3c`). No shell; OA stays whole on the OW side. Closed.
 
 ## References
 
