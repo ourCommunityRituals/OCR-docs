@@ -23,7 +23,7 @@ Matt asked which tool in the "Sell and get paid" connector list fits OCR's infra
 
 What already exists:
 
-- **OSE (OSE-743).** Sponsors pay by Stripe Payment Links made in the Stripe dashboard. Wave issues the invoice. No processor code is in OSE `src/` (brain invariant 6, inert monetization, enforced by `tests/e2e/0-architecture/monetization-inert.invariant.spec.ts`). A sponsor buys rotation frequency only, never size or placement (brain invariant 25). Each link carries `brand_id` metadata, the only field that binds money to a tenant (brain invariant 9). Guard: `workers/oursharedevents/tests/ops/payment-links-guard.spec.ts`.
+- **OSE (OSE-743).** Sponsors pay by Stripe Payment Links made in the Stripe dashboard. Wave issues the invoice. No processor code is in OSE `src/` (brain invariant 6, inert monetization, enforced by `tests/e2e/0-architecture/monetization-inert.invariant.spec.ts`). Money buys frequency-share and report depth only, never size, slot, position or local status (brain invariant 25). Each link carries `brand_id` metadata, the only field that binds money to a tenant (brain invariant 9). Guard: `workers/oursharedevents/tests/ops/payment-links-guard.spec.ts`.
 - **ourAirwaves.** The self-serve proposal gives each business one account, with an owner role that holds billing, and lists the billing provider as an open decision (ourAirwaves `CLAUDE.md`, Open decisions).
 - **Product rules.** Anonymous attendees never have an account and never pay (OA proposal D7). Pricing is flat monthly, never per scan. Tiers never gate security, privacy or the under-5 floor. No public page makes a visitor's browser contact an outside host, except the Fastly OHTTP relay (ADR-016).
 
@@ -38,7 +38,7 @@ What already exists:
 
    | Product | Who pays, for what | How |
    |---|---|---|
-   | ourSharedEvents | Sponsors, for rotation frequency | Payment Links + Wave invoice (OSE-743); inert in `src/`. Paying events link out to the organizer's own ticketing (decision 3) |
+   | ourSharedEvents | Sponsors, for rotation frequency and report depth | Payment Links + Wave invoice (OSE-743); inert in `src/`. Paying events link out to the organizer's own ticketing (decision 3) |
    | ourAirwaves | Businesses, flat monthly plans | Stripe subscriptions, when OA is hosted |
    | ourWKRP | Named profiles on a paid tier | Through ourAirwaves only |
    | ourSharedMagnets | Franchise and corridor operators | Stripe-paid invoices |
