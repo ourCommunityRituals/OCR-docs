@@ -26,6 +26,7 @@ REQUIRED_YAML = [
     'event-taxonomy.yaml',
     'architectural-invariants.yaml',
     'data-edges.yaml',
+    'outside-hosts.yaml',
 ]
 REQUIRED_JSON = [
     'bigquery-schemas/general.json',

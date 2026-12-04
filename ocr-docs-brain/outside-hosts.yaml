@@ -1,0 +1,62 @@
+# ============================================================================
+# OCR OUTSIDE HOSTS — every outside operator that sees visitor traffic
+# ============================================================================
+# One list of the companies outside OCR that a visitor's request passes
+# through, and what each one can see. A visitor-facing outside host that is not
+# listed here is not allowed (Matt's 27 Nov 2026 rule: no public page makes a
+# visitor's browser contact an outside host, except the named rows below).
+#
+# This file also serves as the processor list the GDPR standard needs.
+#
+# data-edges.yaml lists links between OCR products. This file lists outside
+# operators, which are not products. Decided in ADR-016 (decision 7).
+#
+# `status` uses the words of data-edges.yaml:
+#   built     in front of live traffic today (code or config on main)
+#   decided   an owner decision exists; not in front of traffic yet
+#   proposed  written down, awaiting the owner
+# `retired` (absent while the row stands) closes a row. A row is never deleted.
+# ============================================================================
+
+schema_version: 1.0.0
+last_verified: 2026-12-04
+
+hosts:
+  - id: cloudflare-edge
+    operator: Cloudflare
+    role: Edge, Workers runtime and databases in front of ourSharedEvents and ourWKRP
+    sees: >
+      The visitor's IP and the full request for every plain HTTPS call,
+      including every first page load.
+    products: [ose, wkrp]
+    status: built
+    since: 2026-07-01
+    agreement: Cloudflare customer terms and data processing addendum
+    ruling: Existing stack, in place before the 27 Nov 2026 rule
+    references: [ADR-016]
+
+  - id: cloudflare-ohttp-gateway
+    operator: Cloudflare
+    role: Oblivious HTTP gateway in front of ourSharedEvents
+    sees: >
+      The decrypted request content of Oblivious HTTP calls, never the
+      visitor's IP. Same operator as cloudflare-edge (ADR-016, Consequences).
+    products: [ose]
+    status: decided
+    since: 2026-12-03
+    agreement: "Not yet: closed beta, paid zone add-on, price not published"
+    ruling: "Matt, 3 Dec 2026, cmsg_01Mckjt4gq4cVKYEJcWE1uym8EeE4zMSHAwgZveDyAygRb"
+    references: [ADR-016]
+
+  - id: fastly-ohttp-relay
+    operator: Fastly
+    role: Oblivious HTTP relay in front of the Cloudflare gateway
+    sees: >
+      The visitor's IP and the size and timing of sealed requests it cannot
+      read. Never the request content.
+    products: [ose]
+    status: decided
+    since: 2026-12-03
+    agreement: "Not yet: data processing agreement with no log sharing with Cloudflare, price to come"
+    ruling: "Matt, 3 Dec 2026, cmsg_01Mckjt4gq4cVKYEJcWE1uym8EeE4zMSHAwgZveDyAygRb, confirmed cmsg_01Mckjt4gq4cVKYEJcWE1uymBStcfkZhGutpHyau5peHMM"
+    references: [ADR-016]

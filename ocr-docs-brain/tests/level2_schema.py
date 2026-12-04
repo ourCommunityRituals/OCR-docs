@@ -1012,6 +1012,32 @@ check('inv22_seams_are_ose_wkrp_edges', not _dangling,
       f'#22 permitted_seams that are not live OSE-WKRP data edges: {_dangling}' if _dangling else 'ok')
 
 # ---------------------------------------------------------------------------
+# OUTSIDE HOSTS — outside-hosts.yaml (ADR-016 decision 7)
+# ---------------------------------------------------------------------------
+_oh = load('outside-hosts.yaml')
+for _k in ['schema_version', 'last_verified', 'hosts']:
+    check(f'outside_hosts_top_key:{_k}', _k in _oh, 'present' if _k in _oh else 'missing')
+_oh_hosts = _oh.get('hosts')
+check('outside_hosts_is_list', isinstance(_oh_hosts, list) and len(_oh_hosts) > 0,
+      f'{len(_oh_hosts)} hosts' if isinstance(_oh_hosts, list) else f'not a list: {type(_oh_hosts).__name__}')
+_oh_ids = set()
+for _h in (_oh_hosts if isinstance(_oh_hosts, list) else []):
+    if not isinstance(_h, dict):
+        check('outside_host_is_mapping', False, f'row is {type(_h).__name__}')
+        continue
+    _hid = _h.get('id', '?')
+    for _k in ['id', 'operator', 'role', 'sees', 'products', 'status', 'since', 'agreement', 'ruling']:
+        check(f'outside_host_field:{_hid}:{_k}', bool(_h.get(_k)), 'present' if _h.get(_k) else 'missing')
+    check(f'outside_host_unique_id:{_hid}', _hid not in _oh_ids, 'unique' if _hid not in _oh_ids else 'duplicate')
+    _oh_ids.add(_hid)
+    _st = _h.get('status')
+    check(f'outside_host_status:{_hid}', _st in ('built', 'decided', 'proposed'), str(_st))
+    _prods = _h.get('products')
+    check(f'outside_host_products_list:{_hid}', isinstance(_prods, list), 'list' if isinstance(_prods, list) else f'not a list: {type(_prods).__name__}')
+    _bad = [x for x in (_prods if isinstance(_prods, list) else []) if x not in _node_ids]
+    check(f'outside_host_products_known:{_hid}', not _bad, 'ok' if not _bad else f'unknown {_bad}')
+
+# ---------------------------------------------------------------------------
 # REPORT
 # ---------------------------------------------------------------------------
 passed = sum(1 for _, s, _ in results if s == 'PASS')
