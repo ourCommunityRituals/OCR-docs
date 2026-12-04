@@ -116,3 +116,16 @@ longer needed — drop it when you next touch your workflow.
 - **Stub repo onboards real code** → flip `code_present: true` (or
   remove the line) in `product-registry.yaml`; the script picks it up
   automatically.
+
+### `chain_gaps.py`
+
+Asks one question of any product repo: for each invariant the brain says applies,
+is the test file present, is it named in a workflow, does the entry carry an
+owner field, and which invariant specs exist that no entry declares. Read-only;
+it reports gaps and never writes to the brain or a spoke. `--ratchet FILE` fails
+when any gap count grows (`--write-baseline` records the current counts).
+It does not prove a run passed on a SHA; that is the results link, not built.
+
+```
+python3 chain_gaps.py --brain <ocr-docs-brain> --repo <product-repo> --product-id ose --json out.json
+```
