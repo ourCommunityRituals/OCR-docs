@@ -77,9 +77,11 @@ def analyse(brain: Path, repo: Path, product: str) -> dict:
         cands = by_name.get(Path(token).name, [])
         if '/' not in want:
             return cands
-        return [c for c in cands if c.relative_to(repo).as_posix().endswith(want)]
+        return [c for c in cands
+                if c.relative_to(repo).as_posix() == want
+                or c.relative_to(repo).as_posix().endswith('/' + want)]
 
-    rows, declared_names = [], set()
+    rows, declared_names, matched_paths = [], set(), set()
     for inv in invariants:
         if inv.get('status') == 'retired':
             continue
@@ -109,13 +111,15 @@ def analyse(brain: Path, repo: Path, product: str) -> dict:
                 row['in_ci'] = row['present'] and token in ci
             else:
                 hits = locate(token)
+                matched_paths.update(h.relative_to(repo).as_posix() for h in hits)
                 row['present'] = bool(hits)
                 row['in_ci'] = row['present'] and Path(token).name in ci
         rows.append(row)
 
-    spec_files = {p.name for p in files
+    # Compare individual spec paths, so a second file with a declared name still counts.
+    spec_files = {p.relative_to(repo).as_posix() for p in files
                   if '.invariant.' in p.name and p.suffix in ('.ts', '.js')}
-    undeclared = sorted(spec_files - declared_names)
+    undeclared = sorted(spec_files - matched_paths)
 
     counts = {
         'declared_no_test': sum(1 for r in rows if r['test_file'] and r['kind'] != 'external'
@@ -174,6 +178,10 @@ def main(argv=None) -> int:
         for label, d in (('--brain', a.brain), ('--repo', a.repo)):
             if not Path(d).is_dir():
                 raise FileNotFoundError(f'{label} is not a directory: {d}')
+        reg = yaml.safe_load((Path(a.brain) / 'product-registry.yaml').read_text(encoding='utf-8'))
+        known = {x.get('product_id') for x in (reg.get('products') or [])}
+        if a.product_id not in known:
+            raise ValueError(f'product id "{a.product_id}" is not in the brain registry')
         rep = analyse(Path(a.brain), Path(a.repo), a.product_id)
     except Exception as e:  # noqa: BLE001
         print(f'chain_gaps: cannot run: {e}', file=sys.stderr)

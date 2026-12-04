@@ -34,6 +34,7 @@ def run(brain, repo, *extra):
 def build(root, invariants, files, workflow=''):
     brain, repo = root / 'brain', root / 'repo'
     brain.mkdir()
+    (brain / 'product-registry.yaml').write_text('products:\n  - product_id: ose\n', encoding='utf-8')
     (brain / 'architectural-invariants.yaml').write_text(
         'invariants:\n' + ''.join(
             f"  - id: {i['id']}\n    status: {i.get('status', 'live')}\n"
@@ -108,6 +109,28 @@ with tempfile.TemporaryDirectory() as t:
           [r for r in rep['rows'] if r['id'] == 4][0]['present'] is False)
     code, out = run(root / 'brain', root / 'no-such-repo')
     check('a mistyped --repo is an execution error (2)', code == 2, out)
+
+with tempfile.TemporaryDirectory() as t:
+    root = Path(t) / 'round2'
+    root.mkdir()
+    brain, repo = build(root, [
+        {'id': 1, 'test_file': 'tests/x.invariant.spec.ts', 'owner': True},
+    ], ['oldtests/x.invariant.spec.ts'], 'run: x.invariant.spec.ts')
+    run(brain, repo, '--json', str(root / 'o.json'))
+    rep = json.loads((root / 'o.json').read_text())
+    check('oldtests/x does not satisfy tests/x (suffix needs a slash)',
+          rep['counts']['declared_no_test'] == 1, str(rep['counts']))
+    brain2, repo2 = build(root / 'b', [
+        {'id': 1, 'test_file': 'tests/x.invariant.spec.ts', 'owner': True},
+    ], ['tests/x.invariant.spec.ts', 'archive/x.invariant.spec.ts'], 'run: x.invariant.spec.ts') \
+        if (root / 'b').mkdir() is None else (None, None)
+    run(brain2, repo2, '--json', str(root / 'o2.json'))
+    rep2 = json.loads((root / 'o2.json').read_text())
+    check('a second spec with a declared name is still undeclared',
+          rep2['counts']['spec_not_declared'] == 1, str(rep2['counts']))
+    p = subprocess.run([sys.executable, str(SCRIPT), '--brain', str(brain), '--repo', str(repo),
+                        '--product-id', 'wkrpp'], capture_output=True, text=True)
+    check('an unknown product id is an execution error (2)', p.returncode == 2, p.stdout + p.stderr)
 
 print('FAILED: ' + ', '.join(FAILS) if FAILS else 'all contracts hold')
 sys.exit(1 if FAILS else 0)
