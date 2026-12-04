@@ -60,3 +60,22 @@ hosts:
     agreement: "Not yet: data processing agreement with no log sharing with Cloudflare, price to come"
     ruling: "Matt, 3 Dec 2026, cmsg_01Mckjt4gq4cVKYEJcWE1uym8EeE4zMSHAwgZveDyAygRb, confirmed cmsg_01Mckjt4gq4cVKYEJcWE1uymBStcfkZhGutpHyau5peHMM"
     references: [ADR-016]
+
+  - id: stripe-payments
+    operator: Stripe
+    role: Takes payment from paying businesses and sponsors (Payment Links, invoices, later subscriptions), on Stripe-hosted pages
+    sees: >
+      A paying business's or sponsor's name, email, card or bank details and
+      amount, and the IP of whoever opens a Stripe page. A brand id as a
+      label. Never an attendee, an anonymous id, a count or an event. Link-out
+      only: no Stripe script runs on any public or attendee page, so this is a
+      processor row (the GDPR list), not a visitor-facing contact.
+    products: [ose, oaw]
+    status: decided
+    since: 2026-12-04
+    agreement: >
+      Stripe services agreement with its data processing terms, accepted in the
+      dashboard (date and version to be noted by the owner). Stripe is also an
+      independent controller for its own fraud and identity checks. Lawyer read
+      before broad launch.
+    ruling: "Matt, 4 Dec 2026, decision card cmsg_01Mckjt4gq4cVKYEJcWE1uymACvViEjphgUNhST5a7fom6; Matt, 4 Dec 2026, cmsg_01Mckjt4gq4cVKYEJcWE1uymTFqQgq8ovBUyhLFha5ix83"
