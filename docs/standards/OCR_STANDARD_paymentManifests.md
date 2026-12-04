@@ -17,7 +17,7 @@ One manifest per app, in the app's own repo. It is data only (a TypeScript or YA
 | `cadence` | `one_time`, `monthly` or `annual` |
 | `link_ref_last6` | Last 6 characters of the Stripe Payment Link id, or `null` until it is created. Never the full link |
 | `binding_key` | The metadata key that binds a payment to a customer: `brand_id` for OSE and OA, `client_id` for consulting |
-| `owner` | Role that creates and checks the link, such as `owner (Matt)` |
+| `owner` | Role that creates and checks the link, such as `account owner`. A role, never a person's name |
 | `note` | Optional, no personal data |
 
 Prices live in Stripe and in the offer document, never in the manifest. The owner of the price is Matt.
@@ -29,7 +29,7 @@ Prices live in Stripe and in the offer document, never in the manifest. The owne
 - **Hosted pages only** (ADR-017 decision 5): Payment Links, Checkout, hosted invoices and the customer portal. No Stripe script, embed or pixel on any OCR page. A link on a page says it leaves our site.
 - **Payers are named parties:** sponsors, hosts, anchors, enterprise or franchise operators, consulting clients. Never an anonymous attendee.
 - **Flat pricing:** cadences are the three above. No metered or per-scan billing, so no counts ever go to Stripe.
-- **No API keys, webhooks or processor code** in an app until a later ADR allows them. Payments are matched by hand to invoices and the books.
+- **While payments are manual** (today), an app holds no API keys, webhooks or processor code, and payments are matched by hand to invoices and the books. Hosted subscription billing in ourAirwaves, once it is hosted, follows ADR-017 decisions 4 and 6 and needs no new ADR for that; any other processor code, key or webhook in an app needs its own ADR.
 
 ## 3. The guard test every app carries
 
@@ -57,6 +57,8 @@ The consulting app copies the manifest shape with `binding_key: client_id`, the 
 It does not set prices, open any Stripe account, or allow live charging. Nothing is live until Matt turns it on, and any live charge also waits on the legal questions tracked in Linear OCR-305.
 
 ## 7. Current manifests
+
+**Transition for ourSharedEvents.** Its manifest predates this standard: it uses `frequency` and `brand_binding_key` and has no `offer_id`, `name`, `cadence` or `owner`. Until a separate ourSharedEvents story migrates the manifest and its guard to section 1, its existing guard (OSE-743 G1 to G4) is the one that applies, and section 3 gates G1 to G4 are not enforced against it. New apps follow section 1 from the start.
 
 | App | Manifest | Guard |
 |---|---|---|
