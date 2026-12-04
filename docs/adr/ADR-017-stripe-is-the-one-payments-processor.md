@@ -6,9 +6,10 @@
 >
 > 1. Matt chose Stripe as the one payments tool for the whole OCR line on 4 Dec 2026, by decision card `cmsg_01Mckjt4gq4cVKYEJcWE1uymACvViEjphgUNhST5a7fom6` (option "Yes, Stripe everywhere"), asked in thread `cmsg_01Mckjt4gq4cVKYEJcWE1uymHzkh5ySg1eTUVBRPrFGVeU`.
 > 2. OSE already uses Stripe Payment Links plus Wave invoices for sponsors (OSE-743): ourSharedEvents `workers/oursharedevents/docs/ops/stripe-setup-guide.md` and `sponsor-payment-runbook.md`.
-> 3. Stripe is **not** a merchant of record. OurCommunityRituals LLC is the seller and owns any sales tax. The OSE setup guide's line "Stripe is the merchant-of-record path" (section 1) is drift, to be fixed in an OSE PR. (Decision 6.)
-> 4. Subscription billing code, when it is built, lives in ourAirwaves, which owns the business account and the "owner (billing)" role (`docs/proposals/PROPOSAL_ourAirwaves-self-serve.md`, line 35). (Decision 3.)
-> 5. No new data edge: Stripe is an outside operator, not an OCR product. (Decision 7.)
+> 3. Stripe is **not** a merchant of record. OurCommunityRituals LLC is the seller and owns any sales tax. The OSE setup guide's line "Stripe is the merchant-of-record path" (section 1) is drift, to be fixed in an OSE PR. (Decision 7.)
+> 4. Subscription billing code, when it is built, lives in ourAirwaves, which owns the business account and the "owner (billing)" role (`docs/proposals/PROPOSAL_ourAirwaves-self-serve.md`, line 35). (Decision 4.)
+> 5. No new data edge: Stripe is an outside operator, not an OCR product. (Decision 8.)
+> 6. Matt, 4 Dec 2026: he does not want attendees paying through OCR, but event managers may run paying events, such as a local MMA night or a band (`cmsg_01Mckjt4gq4cVKYEJcWE1uym4QujXwer5zxCafjJq1FSZq`, then "perfect", `cmsg_01Mckjt4gq4cVKYEJcWE1uymRS3V4HKHPBDbfH92zVrYeq`). Recorded as organizer-owned ticketing, link out only. OSE already shows an event's own price as display only (`workers/oursharedevents/src/lib/event-price.ts`) and has a `tickets` link type (`src/lib/what-url-types.ts`, line 21). (Decision 3.)
 
 **Status:** Proposed
 **Date:** 2026-12-04
@@ -30,13 +31,14 @@ What already exists:
 
 1. **Stripe is the one payments processor** for every OCR product. A second processor needs a new ADR.
 2. **Only the paying side pays:** hosts, sponsors, anchors, enterprise clients, franchise operators and consulting clients. Anonymous attendees never pay and never see a payment page. Named profiles on ourWKRP pay only through ourAirwaves (D7).
-3. **Where the code lives.** Subscription billing (the flat monthly plans) is built in **ourAirwaves**, because it owns the business account. Products learn a brand's paid limits from ourAirwaves through the decided edges E11 and E12, never from Stripe directly. No billing code goes into the spine repo (ourCommunityRituals), which holds the shared design system. This ADR in OCR-docs is the shared rule.
-4. **Hosted pages only.** Money is collected on Stripe-hosted pages (Payment Links, Checkout, the customer portal, hosted invoices). No Stripe script loads on any OCR page, so no visitor's browser contacts Stripe from our pages, and card data never enters OCR systems (PCI SAQ-A).
-5. **Per product, today:**
+3. **Paying events: organizer-owned ticketing, link out only.** An event manager may run a paying event (a local MMA night, a band). The organizer sells tickets through their own account or ticketing tool. The event page shows the price as display only and links out to the organizer's page. OCR takes no cut, holds no ticket money, and never sees who bought a ticket. Handling ticket money for organizers (for example with Stripe Connect) would make OCR a marketplace; it is an open question for the lawyer, not a plan, and needs a new ADR.
+4. **Where the code lives.** Subscription billing (the flat monthly plans) is built in **ourAirwaves**, because it owns the business account. Products learn a brand's paid limits from ourAirwaves through the decided edges E11 and E12, never from Stripe directly. No billing code goes into the spine repo (ourCommunityRituals), which holds the shared design system. This ADR in OCR-docs is the shared rule.
+5. **Hosted pages only.** Money is collected on Stripe-hosted pages (Payment Links, Checkout, the customer portal, hosted invoices). No Stripe script loads on any OCR page, so no visitor's browser contacts Stripe from our pages, and card data never enters OCR systems (PCI SAQ-A).
+6. **Per product, today:**
 
    | Product | Who pays, for what | How |
    |---|---|---|
-   | ourSharedEvents | Sponsors, for rotation frequency | Payment Links + Wave invoice (OSE-743); inert in `src/` |
+   | ourSharedEvents | Sponsors, for rotation frequency | Payment Links + Wave invoice (OSE-743); inert in `src/`. Paying events link out to the organizer's own ticketing (decision 3) |
    | ourAirwaves | Businesses, flat monthly plans | Stripe subscriptions, when OA is hosted |
    | ourWKRP | Named profiles on a paid tier | Through ourAirwaves only |
    | ourSharedMagnets | Franchise and corridor operators | Stripe-paid invoices |
@@ -45,9 +47,9 @@ What already exists:
    | ourSharedRecords | No one | None |
    | ourEventRings | No one | Never receives payment data |
 
-6. **OCR LLC is the merchant of record.** With Stripe, OurCommunityRituals LLC is the seller. Sales tax and how a sale is described are OCR's, and go to the lawyer before the first live charge.
-7. **No new data edge.** Stripe is an outside operator, not a product, so it is not a row in `data-edges.yaml`. It belongs in the outside-hosts register proposed in ADR-016 decision 7, with what it sees (the paying customer's billing details, never attendee data).
-8. **Bookkeeping and spending are separate.** Wave keeps the books for now (OSE runbook); the finance seat may move to another ledger without changing this ADR. Company card spending (for example Ramp) is a separate decision.
+7. **OCR LLC is the merchant of record.** With Stripe, OurCommunityRituals LLC is the seller. Sales tax and how a sale is described are OCR's, and go to the lawyer before the first live charge.
+8. **No new data edge.** Stripe is an outside operator, not a product, so it is not a row in `data-edges.yaml`. It belongs in the outside-hosts register proposed in ADR-016 decision 7, with what it sees (the paying customer's billing details, never attendee data).
+9. **Bookkeeping and spending are separate.** Wave keeps the books for now (OSE runbook); the finance seat may move to another ledger without changing this ADR. Company card spending (for example Ramp) is a separate decision.
 
 ## Alternatives Considered
 
@@ -83,7 +85,7 @@ Paddle is a merchant of record: it sells to the customer itself and collects and
 
 ### Negative
 
-- OCR owns sales tax as the seller (decision 6). That needs a lawyer or accountant before the first live charge.
+- OCR owns sales tax as the seller (decision 7). That needs a lawyer or accountant before the first live charge.
 - ourAirwaves must be hosted before businesses can subscribe themselves; until then, plans are sold by invoice.
 
 ### Neutral
