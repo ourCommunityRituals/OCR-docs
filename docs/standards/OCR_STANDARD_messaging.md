@@ -10,8 +10,9 @@ Today no OCR product sends email, text or push. ourSharedEvents stores addresses
 
 ## 1. Who may be messaged
 
-- **Never an anonymous attendee.** A person who does not take part (choice 1) or takes part anonymously (choice 2) gets no message of any kind. No product may create a way to reach them.
-- **Only named people who opted in:** a person who planted their flag (choice 3), or a host, sponsor, anchor or ourAirwaves account member, 18 or over.
+- **Never through anonymous participation.** Taking part without being tracked (choice 1) or anonymously (choice 2) never produces a way to reach a person. No message is sent because of it, and no product may build a contact path from it.
+- **Only named people who opted in, on the named side:** a person who planted their flag (choice 3), or a host, sponsor, anchor or ourAirwaves account member, 18 or over.
+- **The two never link.** A named ourWKRP member can still attend ourSharedEvents events anonymously (`docs/OCR_VISION.md` §7). Their named-side opt-in stays valid for named-side messages, but nothing about their anonymous attendance is used to choose, time or word a message.
 - **Opt-in is per kind.** Agreeing to a confirmation is not agreeing to a broadcast. The broadcast box is separate and unticked by default.
 
 ## 2. Three kinds of message
