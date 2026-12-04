@@ -20,7 +20,7 @@
 
 ## In one minute
 
-- **There are two sign-ins, and they are never joined.** One for the OSE side (anonymous-by-construction apps). One for the OW side (named, plant-your-flag apps).
+- **There are two sign-ins, and they are never joined.** One for the OSE side (anonymous-by-construction apps). One for the OW side (named, plant-your-flag apps). Matt's reading (`cmsg_01Mckjt4gq4cVKYEJcWE1uymPQvka3uTnbqifHBdw8r1gF`): this is the architecture that conveys **one side is private and one is public**. OSE is the private side; OW is the public side, where people choose to be seen.
 - **Anyone who does not choose an account has nothing to sign in to, ever.** Anonymous attendees (choices 1 and 2) are never asked, tracked or counted as users. No Google or Facebook buttons on any attendee page.
 - **Keeping OSE private does cost something:** a person who works on both sides has two logins on purpose. That is the price of the wall. It is smaller than it sounds: passkeys make each one a tap, and the two sides meet only at the *brand*, never at the person.
 - **The sign-in tells an app three things:** an opaque id (different on each side), the brand, the role. Never a name or an email.
