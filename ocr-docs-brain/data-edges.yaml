@@ -370,6 +370,23 @@ edges:
       Proposed only. Not built; the package arrives with OSE-2266. One home so
       OSE and OER read the same table without importing from each other (#22).
 
+  - id: C3
+    from: hub
+    to: [ose, wkrp, oaw]
+    kind: code
+    what: >
+      One shared messaging package, pinned in .ocr-hub-ref. It refuses a send
+      with no consent record, strips tracking and adds one-click unsubscribe.
+      Code only: each product keeps its own contact list, and no address
+      crosses between products.
+    status: decided
+    since: 2026-12-04
+    contract: docs/standards/OCR_STANDARD_messaging.md
+    enforced_by: []
+    evidence: >
+      Owner decision 2026-12-04 (Matt, "Yes, as recommended" on the
+      communication-tools decision). Not built; no product sends email today.
+
   # ── Governance: the brain to the spokes ────────────────────────────────────
   - id: G1
     from: ocr-docs
