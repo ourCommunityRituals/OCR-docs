@@ -37,8 +37,8 @@ def build(root, invariants, files, workflow=''):
     (brain / 'architectural-invariants.yaml').write_text(
         'invariants:\n' + ''.join(
             f"  - id: {i['id']}\n    status: {i.get('status', 'live')}\n"
-            f"    applies_to: [ose]\n    test_file: {i['test_file']}\n"
-            + ("    sre: owner\n" if i.get('owner') else '')
+            f"    applies_to: {i.get('applies', '[ose]')}\n    test_file: {i['test_file']}\n"
+            + ("    sre: owner\n" if i.get('owner') else '') + i.get('extra', '')
             for i in invariants), encoding='utf-8')
     for f in files:
         (repo / f).parent.mkdir(parents=True, exist_ok=True)
@@ -84,6 +84,30 @@ with tempfile.TemporaryDirectory() as t:
     check('a new undeclared spec fails the ratchet', code == 1 and 'spec_not_declared' in out, out)
     code, _ = run(Path(t) / 'nope', repo)
     check('a missing brain is an execution error (2)', code == 2)
+
+with tempfile.TemporaryDirectory() as t:
+    root = Path(t) / 'review'
+    root.mkdir()
+    brain, repo = build(root, [
+        {'id': 1, 'test_file': 'central.py', 'applies': '[]', 'owner': True},
+        {'id': 2, 'test_file': 'tests/x.invariant.spec.ts', 'owner': True},
+        {'id': 3, 'test_file': 'elsewhere.invariant.spec.ts', 'owner': True,
+         'extra': '    lives_in: [wkrp]\n'},
+        {'id': 4, 'test_file': 'guard.py', 'owner': True,
+         'extra': '    enforcement_kind: brain_script\n'},
+    ], ['archive/x.invariant.spec.ts'], 'run: nothing')
+    code, out = run(brain, repo, '--json', str(root / 'o.json'))
+    rep = json.loads((root / 'o.json').read_text())
+    ids = [r['id'] for r in rep['rows']]
+    check('empty applies_to is not applicable', 1 not in ids, str(ids))
+    check('a path suffix must match (archive/x does not satisfy tests/x)',
+          rep['counts']['declared_no_test'] == 2, str(rep['counts']))
+    check('externally owned enforcement is not a local gap',
+          3 in ids and rep['external'] == 1, str(rep['counts']))
+    check('a brain_script missing from the brain is a gap, not credited',
+          [r for r in rep['rows'] if r['id'] == 4][0]['present'] is False)
+    code, out = run(root / 'brain', root / 'no-such-repo')
+    check('a mistyped --repo is an execution error (2)', code == 2, out)
 
 print('FAILED: ' + ', '.join(FAILS) if FAILS else 'all contracts hold')
 sys.exit(1 if FAILS else 0)

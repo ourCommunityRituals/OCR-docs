@@ -69,30 +69,48 @@ def analyse(brain: Path, repo: Path, product: str) -> dict:
         by_name.setdefault(p.name, []).append(p)
     ci = workflow_text(repo)
 
+    def locate(token: str):
+        """Repo files matching a declared path: the whole declared suffix must match,
+        so tests/x.spec.ts is not satisfied by archive/x.spec.ts. A bare file name
+        (no directory) matches anywhere."""
+        want = Path(token).as_posix()
+        cands = by_name.get(Path(token).name, [])
+        if '/' not in want:
+            return cands
+        return [c for c in cands if c.relative_to(repo).as_posix().endswith(want)]
+
     rows, declared_names = [], set()
     for inv in invariants:
         if inv.get('status') == 'retired':
             continue
-        applies = inv.get('applies_to') or []
-        if applies and product not in applies:
+        # An empty applies_to is not a wildcard (#13 uses [] for central enforcement).
+        if product not in (inv.get('applies_to') or []):
             continue
         tf = inv.get('test_file')
         row = {'id': inv.get('id'), 'status': inv.get('status'), 'test_file': tf,
-               'present': False, 'in_ci': False, 'owner': bool(inv.get('sre') or inv.get('enforcement_kind'))}
+               'kind': 'local', 'present': False, 'in_ci': False,
+               'owner': bool(inv.get('sre') or inv.get('enforcement_kind'))}
         if tf:
             # The field sometimes carries a note after the path; the path is the first token.
             token = str(tf).split()[0]
             row['test_file'] = token
-            if token.startswith('ocr-docs-brain/') or (brain / 'scripts' / Path(token).name).exists():
-                row['brain_side'] = True  # checked by the brain's own CI, not a spoke's
-                row['present'] = row['in_ci'] = True
+            declared_names.add(Path(token).name)
+            if inv.get('enforcement_kind') == 'brain_script':
+                # The guard lives in the brain; the spoke must invoke it (Invariant #22).
+                row['kind'] = 'brain_script'
+                row['present'] = (brain / 'scripts' / Path(token).name).is_file()
+                row['in_ci'] = row['present'] and Path(token).name in ci
+            elif inv.get('lives_in') is not None and product not in (
+                    inv['lives_in'] if isinstance(inv['lives_in'], list) else [inv['lives_in']]):
+                # Intentionally external: the owner repo's CI validates it (lives_in axis).
+                row['kind'] = 'external'
             elif token.endswith('/'):
                 row['present'] = (repo / token).is_dir()
                 row['in_ci'] = row['present'] and token in ci
             else:
-                row['present'] = Path(token).name in by_name
+                hits = locate(token)
+                row['present'] = bool(hits)
                 row['in_ci'] = row['present'] and Path(token).name in ci
-            declared_names.add(Path(token).name)
         rows.append(row)
 
     spec_files = {p.name for p in files
@@ -100,14 +118,17 @@ def analyse(brain: Path, repo: Path, product: str) -> dict:
     undeclared = sorted(spec_files - declared_names)
 
     counts = {
-        'declared_no_test': sum(1 for r in rows if r['test_file'] and not r['present']),
-        'test_not_in_ci': sum(1 for r in rows if r['present'] and not r['in_ci']),
+        'declared_no_test': sum(1 for r in rows if r['test_file'] and r['kind'] != 'external'
+                                and not r['present']),
+        'test_not_in_ci': sum(1 for r in rows if r['present'] and r['kind'] != 'external'
+                              and not r['in_ci']),
         'live_no_owner': sum(1 for r in rows if r['status'] == 'live' and not r['owner']),
         'spec_not_declared': len(undeclared),
     }
     return {
         'product': product,
         'applicable': len(rows),
+        'external': sum(1 for r in rows if r['kind'] == 'external'),
         'present': sum(1 for r in rows if r['present']),
         'in_ci': sum(1 for r in rows if r['in_ci']),
         'counts': counts,
@@ -121,13 +142,16 @@ def render(rep: dict) -> str:
     c = rep['counts']
     lines = [
         f"Invariant chain, product {rep['product']}: {rep['applicable']} apply; "
-        f"{rep['present']} have their test file; {rep['in_ci']} are named in a workflow.",
+        f"{rep['present']} have their test file; {rep['in_ci']} are named in a workflow; "
+        f"{rep['external']} are enforced in another repo (not counted as gaps).",
         f"Gaps: declared but no test file {c['declared_no_test']}; test file not named in CI "
         f"{c['test_not_in_ci']}; live with no owner field {c['live_no_owner']}; "
         f"invariant specs the brain does not declare {c['spec_not_declared']}.",
         f"Not checked: {rep['not_checked']}.",
     ]
     for r in rep['rows']:
+        if r['kind'] == 'external':
+            continue
         if r['test_file'] and not r['present']:
             lines.append(f"  GAP #{r['id']}: declares {r['test_file']}, not in repo")
         elif r['present'] and not r['in_ci']:
@@ -147,6 +171,9 @@ def main(argv=None) -> int:
     ap.add_argument('--write-baseline', action='store_true')
     a = ap.parse_args(argv)
     try:
+        for label, d in (('--brain', a.brain), ('--repo', a.repo)):
+            if not Path(d).is_dir():
+                raise FileNotFoundError(f'{label} is not a directory: {d}')
         rep = analyse(Path(a.brain), Path(a.repo), a.product_id)
     except Exception as e:  # noqa: BLE001
         print(f'chain_gaps: cannot run: {e}', file=sys.stderr)
