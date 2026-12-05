@@ -125,6 +125,25 @@ scheduled *read-only* drift report is allowed; status/brain writes are not autom
 | **Spoke-ahead-of-brain** | a base/spoke change works but the shared truth isn't in the brain yet | **promote to the brain FIRST**, then re-propagate (a spoke-local fix re-enters as drift through the other spokes) |
 | **Stranded commit** | a merged PR captured only part of its branch (early squash) — later commits stuck on the dead branch | re-apply the dropped commits to `main` via a fresh PR (this standard's own §0/§8 hit this on 2026-09-03) |
 | **Stale pointer** | memory/brain names a moved/deleted file/flag/ticket | correct or delete the pointer |
+| **Stale red** | a failing check on a PR or scheduled run whose head SHA is older than `main`'s latest green run of the same job, or whose log names a test `main` now passes | update the branch and re-run once; if still red, it is real and goes to the PR's owner with the log line |
+| **Stale generated file** | a test compares output to a checked-in generated file (golden render, snapshot, manifest, count baseline) and fails because the code changed but the file did not | regenerate with the repo's own command, show the diff is only the intended change, and propose it to the PR's owner; never delete or loosen the check |
+| **Unseen red** | a scheduled run is red and no issue, ticket or status line names it | open one issue per job (a second red adds a comment; green closes it) |
+
+### 5.1 Mechanical checks per rung (read-only)
+
+Each rung has one question a script or a single API call can answer. A rung with no check reads as a gap, never as green.
+
+| Rung | Question | How it is read today |
+|---|---|---|
+| 1 Shared Brain | does the brain say what applies to this repo? | `architectural-invariants.yaml` (`applies_to`) |
+| 2 Invariant | does each invariant name a test, and an owner? | `ocr-docs-brain/scripts/chain_gaps.py` |
+| 3 Code | does code conform to the brain? | `check_brain_contract.py` |
+| 4 CI/CD | does a workflow name each declared test, and is any scheduled red unannounced? | `chain_gaps.py`; check-runs API for the latest main run |
+| 5 Test Pyramid | does each invariant have a test at both layers? | `chain_gaps.py` (per layer: not built yet) |
+| 6 Results | did each gate pass on this SHA, and is any failing run stale? | check-runs API vs `main` (Stale red); per-invariant result line not built yet |
+| 7 Reporting | does every dashboard number carry its source, its age and what was not checked? | "reported" or "verified" label on each tile (proposed, owner: Rosie) |
+| 8 Shared Brain | did a finding become a reviewed proposal, not a silent edit? | drift ticket or draft PR flagged for human review |
+
 
 ## 6. Done criteria + health
 
