@@ -21,7 +21,7 @@ A signed JSON Web Token. Each side has its own issuer, its own keys and its own 
 | `brand` | One brand id, or absent (a person with no brand). Never a list. `brand` and `role` come together: one without the other is refused. |
 | `role` | One of `admin`, `junior_admin`, `read_only`, for that brand. Never `super_admin`: staff do not sign in through this token. Absent when there is no brand. |
 | `designations` | OW side only; an array of `contributor`, `creator`, `dj`. Person-level, not brand-scoped. Absent on the OSE side. |
-| `iat`, `nbf`, `exp` | `exp - iat` is 600 seconds or less. `nbf` is not after `exp`. Clock leeway is zero: the token is expired when `now >= exp`, not yet valid when `now < nbf`, and refused when `iat > now`. |
+| `iat`, `nbf`, `exp` | `exp - iat` is 600 seconds or less. `nbf` is not after `exp`. Clock leeway is zero: the token is expired when `now >= exp`, not yet valid when `now < nbf`, and refused when `iat > now`, so the 600-second limit also bounds how long a token can still be valid. |
 | size | The whole token is at most 4096 bytes. |
 | `jti` | Required, unique per token. |
 | anything else | Refused. The token holds exactly the parts above and nothing more. A claim name that appears twice is refused. |
@@ -62,8 +62,8 @@ fixtures:
   # ---- refused: header and signature ----
   - {id: alg_none,              side: ow,  key: none,  header: {alg: none}, base: ow_valid_admin, expect: reject}
   - {id: alg_hs256_key_confusion, side: ow, key: test-ow-1-public-as-secret, header: {alg: HS256, kid: test-ow-1}, base: ow_valid_admin, expect: reject}
-  - {id: header_embedded_key,   side: ow,  key: test-attacker-1, header: {alg: ES256, kid: test-ow-1, jwk: embedded}, base: ow_valid_admin, expect: reject}
-  - {id: header_key_address,    side: ow,  key: test-attacker-1, header: {alg: ES256, kid: test-ow-1, jku: "https://attacker.example/keys"}, base: ow_valid_admin, expect: reject}
+  - {id: header_embedded_key,   side: ow,  key: test-ow-1, header: {alg: ES256, kid: test-ow-1, jwk: embedded}, base: ow_valid_admin, expect: reject}
+  - {id: header_key_address,    side: ow,  key: test-ow-1, header: {alg: ES256, kid: test-ow-1, jku: "https://attacker.example/keys"}, base: ow_valid_admin, expect: reject}
   - {id: unknown_kid,           side: ow,  key: test-attacker-1, header: {alg: ES256, kid: unknown}, base: ow_valid_admin, expect: reject}
   - {id: wrong_signing_key,     side: ow,  key: test-attacker-1, header: {alg: ES256, kid: test-ow-1}, base: ow_valid_admin, expect: reject}
   - {id: overlap_ended_old_key, side: ow,  key: test-ow-1, key_state: after_overlap, header: {alg: ES256, kid: test-ow-1}, base: ow_valid_admin, expect: reject}
@@ -117,7 +117,7 @@ fixtures:
 # fixtures:end
 ```
 
-How to read a case: `base` means "start from that case's claims, then apply `claims_set` (replace), `claims_add` (add) or `claims_remove`". A case with a `key` other than the named side's current key is signed by that key, so the signature check is what refuses it. A case with `token_size_bytes` pads the header to that size; `signature_form: der` encodes the signature in DER instead of the raw form; `raw_duplicate_claim` writes that claim name twice in the payload. A case with `app` names which app on the side receives it. A case with no `request_brand` is checked without a brand comparison.
+How to read a case: `base` means "start from that case's header and claims, then apply `header` if the case gives one (it replaces the base header), then `claims_set` (replace), `claims_add` (add) or `claims_remove`". A case with a `key` other than the named side's current key is signed by that key, so the signature check is what refuses it. A case with `token_size_bytes` pads the header to that size; `signature_form: der` encodes the signature in DER instead of the raw form; `raw_duplicate_claim` writes that claim name twice in the payload. A case with `app` names which app on the side receives it. A case with no `request_brand` is checked without a brand comparison.
 
 ## 5. How a spoke uses it
 
