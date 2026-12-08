@@ -26,7 +26,7 @@ A signed JSON Web Token. Each side has its own issuer, its own keys and its own 
 | `jti` | Required, unique per token. |
 | anything else | Refused. The token holds exactly the parts above and nothing more. A claim name that appears twice is refused. |
 
-Also required of the issuer: no token, session id or opaque id in any log (R9).
+Also required of the issuer: no token or session id in any log, and no opaque id in any diagnostic log; the opaque id lives only in the append-only audit record (R9, invariant 24).
 
 ## 2. What an app does, in this order
 
@@ -103,7 +103,7 @@ fixtures:
   - {id: nbf_equals_now,        side: ow,  key: test-ow-1, base: ow_valid_admin, claims_set: {nbf: 1800000000}, request_brand: brand-a, expect: accept}
   - {id: nbf_one_second_ahead,  side: ow,  key: test-ow-1, base: ow_valid_admin, claims_set: {nbf: 1800000001}, expect: reject}
   - {id: lifetime_exactly_600,  side: ow,  key: test-ow-1, base: ow_valid_admin, claims_set: {iat: 1799999900, exp: 1800000500}, request_brand: brand-a, expect: accept}
-  - {id: iat_in_future,         side: ow,  key: test-ow-1, base: ow_valid_admin, claims_set: {iat: 1800000001, nbf: 1800000001, exp: 1800000400}, expect: reject}
+  - {id: iat_in_future,         side: ow,  key: test-ow-1, base: ow_valid_admin, claims_set: {iat: 1800000001, exp: 1800000400}, expect: reject}
   - {id: oversized_token,       side: ow,  key: test-ow-1, base: ow_valid_admin, token_size_bytes: 4097, expect: reject}
   # ---- refused: shapes ----
   - {id: alg_lowercase,         side: ow,  key: test-ow-1, header: {alg: es256, kid: test-ow-1}, base: ow_valid_admin, expect: reject}
@@ -123,7 +123,7 @@ How to read a case: `base` means "start from that case's header and claims, then
 
 - The identity service's tests mint every case and check that its own verifier gives the stated result. Each side's app tests do the same with its own side's keys.
 - A new claim, role, designation or audience is added here first, in a human-reviewed OCR-docs PR, with its fixture. A spoke adds no claim of its own.
-- Born red: before a verifier is trusted, each refusal case is watched failing against a verifier with that one check removed.
+- Born red: before a verifier is trusted, each single-fault refusal case is watched failing against a verifier with that one check removed. The cross-side and forged cases fault more than one rule on purpose; they are defence in depth and are exempt from the one-check-removal test, but must still be refused by a complete verifier.
 - Number in this document: 53 fixtures. Method: parse the fenced block as YAML and count `fixtures` (10 accepted, 43 refused).
 
 ## 6. Review record
