@@ -285,9 +285,9 @@ edges:
     kind: data
     direction_note: OA writes; OSE checks and stores.
     what: >
-      A brand's looks (the skin .md format), its tier limits, and an opaque OA actor id for OSE's audit log, sent with a brand-scoped OA service token. No name or email of the OA user crosses.
+      A brand's looks (the skin .md format), its tier limits, and an opaque OA actor id for OSE's audit log, sent with a brand-scoped OA service token. No name or email of the OA user crosses. OSE refuses any limit above what the platform granted that brand, whoever asks (ADR-018 R7); that check is OSE's own and part of its test list, not only OA's.
     privacy_class: A
-    floor: No person data crosses; OSE refuses any look that breaks its rails
+    floor: No person data crosses; OSE refuses any look that breaks its rails and any limit above the granted tier
     status: decided
     since: 2026-11-25
     contract: "docs/proposals/PROPOSAL_ourAirwaves-self-serve.md sections 4, 6 and 7"
@@ -338,6 +338,104 @@ edges:
     contract: "docs/proposals/PROPOSAL_ourAirwaves-self-serve.md section 7"
     enforced_by: []
     evidence: Owner decision 2026-11-26 (Matt, yes to D1-D7 of the proposal). Not built.
+
+  # ── Data: the two sign-ins (ADR-018, proposed 2026-12-08) ──────────────────
+  # Two sign-ins, never joined. The OSE side's identity service sits inside the
+  # ourSharedEvents product, so its key reads and its fan-out stay inside that
+  # product and are not edges here. The OW side's identity service sits in
+  # ourAirwaves, so what it hands to ourWKRP is a link between products and is
+  # listed. Nothing here carries an email, a name, a count or a tier. The token
+  # rules and the shared test cases are docs/standards/OCR_STANDARD_tokenContract.md.
+
+  - id: E16
+    from: ose
+    to: oaw
+    kind: data
+    direction_note: >
+      A different direction from E11 (OA to OSE). It crosses the wall at brand
+      level only and never joins identities.
+    what: >
+      Brand pairing: after an admin of the brand on the OSE side approves "OA
+      may set looks and limits for brand X", OSE delivers one brand-scoped
+      service token to OA. The token names one brand and nothing about any
+      person. OSE then sees a brand id, the token and an opaque OA actor id on
+      each OA-originated write (E11) and never learns who the OA user is.
+    privacy_class: A
+    floor: >
+      One brand per token; hashed at rest, rotated on a schedule and on revoke
+      (a suspected-leaked token is refused at once, with no overlap), audited on
+      every use by credential id, rate limited (ADR-018 R7, R13).
+    status: proposed
+    since: 2026-12-08
+    contract: "ADR-018 Decisions 8 and 10 and R7, R10, R13"
+    enforced_by: []
+    evidence: >
+      Proposed. OCR-docs ADR-018 is Proposed; no code on either side. Built
+      after the OW sign-in (Matt, 8 Dec 2026: OW first).
+
+  - id: E17
+    from: oaw
+    to: wkrp
+    kind: data
+    direction_note: >
+      OA's identity service issues; ourWKRP verifies. A different edge from E12
+      (looks and limits).
+    what: >
+      The OW-side token at sign-in: an opaque id (128 random bits, one per
+      person on this side), one brand id and a role name, and the person-level
+      designation names. Nothing else: no email, name, event, count or tier. A
+      hand-off from the OSE side to OW is a plain link and carries no token.
+    privacy_class: B
+    floor: >
+      The claims are exactly those in the token contract standard; at most 600
+      seconds of life; audience one app; the receiver refuses any other claim
+      and any token from the other side.
+    status: proposed
+    since: 2026-12-08
+    contract: "docs/standards/OCR_STANDARD_tokenContract.md; ADR-018 Decisions 3, 4, 10, 12 and R1, R2, R9, R10"
+    enforced_by: []
+    evidence: >
+      Proposed. The shared test cases are merged as a standard (53 cases);
+      no verifier or issuer exists yet.
+
+  - id: E18
+    from: oaw
+    to: wkrp
+    kind: data
+    direction_note: ourWKRP reads; OA serves.
+    what: >
+      OA's public signing keys (the key set), read at one pinned address so
+      ourWKRP can verify E17 tokens. Public keys only; the signing secret never
+      leaves the identity service.
+    privacy_class: public
+    floor: >
+      ourWKRP loads this side's key set only, never the other side's (ADR-018
+      R2); keys rotate with an overlap.
+    status: proposed
+    since: 2026-12-08
+    contract: "docs/standards/OCR_STANDARD_tokenContract.md section 3; ADR-018 Decision 10(b)"
+    enforced_by: []
+    evidence: Proposed. No key endpoint or key reader exists.
+
+  - id: E19
+    from: oaw
+    to: wkrp
+    kind: data
+    direction_note: >
+      Export and erasure requests fan out from the OW-side identity service to
+      the OW-side apps.
+    what: >
+      An opaque id and a request type (export or erasure). No profile data
+      travels with the request; the receiving app finds its own rows by the id.
+    privacy_class: B
+    floor: Id and request type only (ADR-018 Decision 10(e))
+    status: proposed
+    since: 2026-12-08
+    contract: "ADR-018 Decisions 5 and 10(e)"
+    enforced_by: []
+    evidence: >
+      Proposed. ourWKRP already has an erasure route
+      (DELETE /api/contributors/:id/identity); the fan-out call does not exist.
 
   # ── Code: the shared design system ─────────────────────────────────────────
   - id: C1
