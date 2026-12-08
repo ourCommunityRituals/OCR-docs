@@ -359,7 +359,9 @@ edges:
       may set looks and limits for brand X", OSE delivers one brand-scoped
       service token to OA. The token names one brand and nothing about any
       person. OSE then sees a brand id, the token and an opaque OA actor id on
-      each OA-originated write (E11) and never learns who the OA user is.
+      each OA-originated write (E11) and never learns who the OA user is. The
+      token is delivered server to server and never carried in a URL, a form or
+      by the person's browser; OA proves to OSE that it is OA when it receives it.
     privacy_class: A
     floor: >
       One brand per token; hashed at rest, rotated on a schedule and on revoke
@@ -385,6 +387,8 @@ edges:
       person on this side), one brand id and a role name, and the person-level
       designation names. Nothing else: no email, name, event, count or tier. A
       hand-off from the OSE side to OW is a plain link and carries no token.
+      The browser carries only the sign-in code and an opaque session id; the
+      token itself is exchanged server to server and held server-side (ADR-018 R4).
     privacy_class: B
     floor: >
       The claims are exactly those in the token contract standard; at most 600
@@ -406,7 +410,8 @@ edges:
     what: >
       OA's public signing keys (the key set), read at one pinned address so
       ourWKRP can verify E17 tokens. Public keys only; the signing secret never
-      leaves the identity service.
+      leaves the identity service. The key set is read at the one pinned address
+      and cached no longer than the rotation overlap allows.
     privacy_class: public
     floor: >
       ourWKRP loads this side's key set only, never the other side's (ADR-018
@@ -427,6 +432,11 @@ edges:
     what: >
       An opaque id and a request type (export or erasure). No profile data
       travels with the request; the receiving app finds its own rows by the id.
+      Each request is authenticated with this edge's own credential (R13) and
+      audited by credential id. An erasure also sets the "tokens valid after"
+      stamp (R1). An export file goes from the receiving app straight to the
+      person and never back through the identity service, so no profile data
+      returns on this edge.
     privacy_class: B
     floor: Id and request type only (ADR-018 Decision 10(e))
     status: proposed
