@@ -36,7 +36,7 @@ Each step has a rule id. On a refusal the caller is told only that the token is 
 2. `tc.signature`: verify the signature with the key named by `kid`, from the app's own side key set at its pinned address (and no other source).
 3. `tc.time`: check `iss`, `aud`, `nbf`, `exp`, `iat` and the 600-second limit against the current time, with zero leeway.
 4. `tc.contents`: refuse any claim outside section 1, a duplicate claim name, and any value outside the sets named there.
-5. `tc.valid_after`: check the "tokens valid after" time for `sub` (R1). A token whose `iat` is earlier than it is refused; a token whose `iat` equals it is accepted, so the issuer must issue new tokens strictly after the stamp. The check runs on every request; a cached answer is at most 60 seconds old.
+5. `tc.valid_after`: check the "tokens valid after" time for `sub` (R1). A token whose `iat` is earlier than or equal to it is refused, because at one-second granularity a token minted just before a revocation can share its second. The issuer stamps, then issues new tokens with `iat` at least one second later, from its own clock. The check runs on every request; a cached answer is at most 60 seconds old.
 6. `tc.brand`: on any by-id request, compare `brand` to the request's brand and refuse a mismatch (R10).
 
 ## 3. Keys
@@ -96,7 +96,8 @@ fixtures:
   - {id: revoked_by_valid_after, side: ow, key: test-ow-1, base: ow_valid_admin, valid_after: 1799999950, expect: reject}
   - {id: not_revoked_before_stamp, side: ow, key: test-ow-1, base: ow_valid_admin, valid_after: 1799999800, request_brand: brand-a, expect: accept}
   # ---- boundaries: time, valid-after, sizes (zero leeway) ----
-  - {id: valid_after_equal,     side: ow,  key: test-ow-1, base: ow_valid_admin, valid_after: 1799999900, request_brand: brand-a, expect: accept}
+  - {id: valid_after_equal,     side: ow,  key: test-ow-1, base: ow_valid_admin, valid_after: 1799999900, expect: reject}
+  - {id: valid_after_one_second_before_iat, side: ow, key: test-ow-1, base: ow_valid_admin, valid_after: 1799999899, request_brand: brand-a, expect: accept}
   - {id: exp_equals_now,        side: ow,  key: test-ow-1, base: ow_valid_admin, claims_set: {exp: 1800000000}, expect: reject}
   - {id: exp_one_second_left,   side: ow,  key: test-ow-1, base: ow_valid_admin, claims_set: {exp: 1800000001}, request_brand: brand-a, expect: accept}
   - {id: nbf_equals_now,        side: ow,  key: test-ow-1, base: ow_valid_admin, claims_set: {nbf: 1800000000}, request_brand: brand-a, expect: accept}
@@ -123,7 +124,7 @@ How to read a case: `base` means "start from that case's claims, then apply `cla
 - The identity service's tests mint every case and check that its own verifier gives the stated result. Each side's app tests do the same with its own side's keys.
 - A new claim, role, designation or audience is added here first, in a human-reviewed OCR-docs PR, with its fixture. A spoke adds no claim of its own.
 - Born red: before a verifier is trusted, each refusal case is watched failing against a verifier with that one check removed.
-- Number in this document: 52 fixtures. Method: parse the fenced block as YAML and count `fixtures` (10 accepted, 42 refused).
+- Number in this document: 53 fixtures. Method: parse the fenced block as YAML and count `fixtures` (10 accepted, 43 refused).
 
 ## 6. Review record
 
