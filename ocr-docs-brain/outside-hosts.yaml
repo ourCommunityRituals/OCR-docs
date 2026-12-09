@@ -19,7 +19,8 @@
 #
 # `status` uses the words of data-edges.yaml:
 #   built     in front of live traffic today (code or config on main)
-#   decided   an owner decision exists; not in front of traffic yet
+#   decided   an owner decision exists; not in front of traffic yet (the ADR that records it
+#             may still be Proposed)
 #   proposed  written down, awaiting the owner
 # `retired` (absent while the row stands) closes a row. A row is never deleted.
 # ============================================================================
