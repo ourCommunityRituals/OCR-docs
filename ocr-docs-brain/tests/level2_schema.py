@@ -1036,6 +1036,18 @@ for _h in (_oh_hosts if isinstance(_oh_hosts, list) else []):
     check(f'outside_host_products_list:{_hid}', isinstance(_prods, list), 'list' if isinstance(_prods, list) else f'not a list: {type(_prods).__name__}')
     _bad = [x for x in (_prods if isinstance(_prods, list) else []) if x not in _node_ids]
     check(f'outside_host_products_known:{_hid}', not _bad, 'ok' if not _bad else f'unknown {_bad}')
+    # A row cannot say 'built' while its agreement still says 'Not yet'.
+    _agr = str(_h.get('agreement') or '')
+    check(f'outside_host_built_has_agreement:{_hid}', not (_st == 'built' and _agr.strip().lower().startswith('not yet')),
+          'ok' if not (_st == 'built' and _agr.strip().lower().startswith('not yet')) else f'built but agreement says: {_agr[:60]}')
+    # Every cited ADR has a file under docs/adr/ (repo root is one above the brain folder).
+    _refs = _h.get('references')
+    check(f'outside_host_references_list:{_hid}', isinstance(_refs, list) and len(_refs) > 0,
+          'list' if isinstance(_refs, list) and _refs else 'missing or not a list')
+    _adr_dir = BRAIN.parent / 'docs' / 'adr'
+    for _r in (_refs if isinstance(_refs, list) else []):
+        _found = bool(re.fullmatch(r'ADR-\d{3}', str(_r))) and any(_adr_dir.glob(f'{_r}-*.md'))
+        check(f'outside_host_reference_exists:{_hid}:{_r}', _found, 'ok' if _found else 'no such ADR file')
 
 # ---------------------------------------------------------------------------
 # REPORT

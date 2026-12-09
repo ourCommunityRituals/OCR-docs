@@ -8,6 +8,12 @@
 #
 # This file also serves as the processor list the GDPR standard needs.
 #
+# What enforces this file: row shape, a known product per row, a built row
+# having a signed agreement, and every cited ADR existing (level2_schema.py).
+# Nothing yet scans a page or its CSP for outside hosts, so the sentence "not
+# listed is not allowed" is a rule, not a check. A scan in OSE's tests is the
+# follow-up that would make it one.
+#
 # data-edges.yaml lists links between OCR products. This file lists outside
 # operators, which are not products. Decided in ADR-016 (decision 7).
 #
@@ -19,7 +25,7 @@
 # ============================================================================
 
 schema_version: 1.0.0
-last_verified: 2026-12-04
+last_verified: 2026-12-09
 
 hosts:
   - id: cloudflare-edge
@@ -79,3 +85,4 @@ hosts:
       independent controller for its own fraud and identity checks. Lawyer read
       before broad launch.
     ruling: "Matt, 4 Dec 2026, decision card cmsg_01Mckjt4gq4cVKYEJcWE1uymACvViEjphgUNhST5a7fom6; Matt, 4 Dec 2026, cmsg_01Mckjt4gq4cVKYEJcWE1uymTFqQgq8ovBUyhLFha5ix83"
+    references: [ADR-017]
