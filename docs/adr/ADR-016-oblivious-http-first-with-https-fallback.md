@@ -89,6 +89,7 @@ One vendor, one contract, simplest to run.
 
 ## Implementation Notes
 
+- **Spend gate (Matt, 9 Dec 2026, decision card `cmsg_01Mckjt4gq4cVKYEJcWE1uymCNejVFuGvuAcrj5HdVnW78`, option "Wait: credential ADR first"):** no money goes to Cloudflare's gateway add-on or to a Fastly agreement until a later ADR for a credential issued over OHTTP is accepted and a limiter design for the OHTTP path is written down. The Fastly inquiry sent 4 Dec stays open, since asking costs nothing. The steps below run in that order after the gate.
 - Order: this ADR, then access to Cloudflare's gateway (closed beta, paid add-on, price to confirm), then the outside-hosts register (done, PR 225), then a data processing agreement with Fastly (price, per-client limits, no logs kept beyond what running the relay needs, no log sharing with Cloudflare), then OSE code (shim, gateway route, limits, counters) behind a flag, with born-red tests at both layers.
 - Affected repos: ourSharedEvents first; ourSharedMagnets and the hub's shared client code later.
 - Brain invariants touched: #1 (anonymous id) and #7 (the under-5 floor on the published fallback counts). A new invariant may be proposed once built ("an anonymous call never carries the visitor's IP to the gateway's operator").
