@@ -40,7 +40,7 @@ hosts:
     since: 2026-07-01
     agreement: Cloudflare customer terms and data processing addendum
     ruling: Existing stack, in place before the 27 Nov 2026 rule
-    references: [ADR-016]
+    references: [ADR-008]
 
   - id: cloudflare-ohttp-gateway
     operator: Cloudflare

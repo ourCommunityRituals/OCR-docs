@@ -1048,6 +1048,13 @@ for _h in (_oh_hosts if isinstance(_oh_hosts, list) else []):
     for _r in (_refs if isinstance(_refs, list) else []):
         _found = bool(re.fullmatch(r'ADR-\d{3}', str(_r))) and any(_adr_dir.glob(f'{_r}-*.md'))
         check(f'outside_host_reference_exists:{_hid}:{_r}', _found, 'ok' if _found else 'no such ADR file')
+        # A 'built' row (in front of live traffic) must rest on an Accepted ADR.
+        if _found and _st == 'built':
+            _f = next(_adr_dir.glob(f'{_r}-*.md'))
+            _m = re.search(r'^\*\*Status:\*\*\s*(\w+)', _f.read_text(encoding='utf-8'), re.M)
+            _adr_status = _m.group(1) if _m else 'unknown'
+            check(f'outside_host_built_rests_on_accepted_adr:{_hid}:{_r}', _adr_status == 'Accepted',
+                  f'{_r} is {_adr_status}')
 
 # ---------------------------------------------------------------------------
 # REPORT
