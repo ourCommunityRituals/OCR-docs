@@ -1038,8 +1038,8 @@ for _h in (_oh_hosts if isinstance(_oh_hosts, list) else []):
     check(f'outside_host_products_known:{_hid}', not _bad, 'ok' if not _bad else f'unknown {_bad}')
     # A row cannot say 'built' while its agreement still says 'Not yet'.
     _agr = str(_h.get('agreement') or '')
-    check(f'outside_host_built_has_agreement:{_hid}', not (_st == 'built' and ('not yet' in _agr.lower())),
-          'ok' if not (_st == 'built' and ('not yet' in _agr.lower())) else f'built but agreement says: {_agr[:60]}')
+    check(f'outside_host_built_has_agreement:{_hid}', not (_st == 'built' and any(_w in _agr.lower() for _w in ('not yet', 'pending', 'tbd', 'to come', 'waiting'))),
+          'ok' if not (_st == 'built' and any(_w in _agr.lower() for _w in ('not yet', 'pending', 'tbd', 'to come', 'waiting'))) else f'built but agreement says: {_agr[:60]}')
     # Every cited ADR has a file under docs/adr/ (repo root is one above the brain folder).
     _refs = _h.get('references')
     check(f'outside_host_references_list:{_hid}', isinstance(_refs, list) and len(_refs) > 0,
