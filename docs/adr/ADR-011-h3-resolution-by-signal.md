@@ -51,7 +51,7 @@ records those rulings.
 | Poster placement (physical QR) | **res9** (and its res7) | The address the organiser entered, geocoded once at creation |
 | Live QR scan during the event | **res9** (and its res7) | The event venue (the scan happens there) |
 | QR scan at a poster | res9 via the poster | The poster placement it references; the scan row stores no place of its own |
-| Shortlink (`/s/`) click | **res7** | The event it belongs to: the event venue's res7. The click record stores no place of its own |
+| Shortlink (`/s/`) click | **res7** | The event it belongs to: the event venue's res7, **read by joining the link's code to its event**. The click record stores no place of its own and no per-click row exists; the record is a running counter per code (plus a per-day counter) |
 | Sponsor impression | res7 | Stamped at write time (unchanged, OSE-635) |
 | Anything else, and every export | res7 or coarser | — |
 
@@ -63,7 +63,12 @@ records those rulings.
    res7 id when the registry exists. They do not replace it.
 3. **Shortlink clicks resolve to their event, at the event venue's res7.** This
    keeps clicks private (no click is ever placed finer than a corridor) while
-   still counting toward the event. No geography is stored on the click itself.
+   still counting toward the event. No geography is stored on the click itself:
+   the counter is per code, and the place is read through the code's event
+   (`shortlinks.event_id` to `events.h3_res7`), never written beside the count.
+   Clicks are read per event and are not a corridor-level export today (the
+   corridor flow export carries scans only); a corridor click total would be a
+   new export and needs its own edge and floor.
 4. **Exports carry res7 or coarser.** A row that would carry a res9 cell, a
    coordinate, an address or a placement reference is **rejected** at the
    boundary, and its phase fails closed. It is never trimmed and shipped.
