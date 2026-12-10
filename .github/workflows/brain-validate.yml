@@ -73,3 +73,18 @@ jobs:
       - name: Check ADR to invariant edges
         shell: bash
         run: python3 ocr-docs-brain/scripts/check_adr_edges.py --brain ocr-docs-brain --repo-root . --ratchet ocr-docs-brain/adr-edge-ratchet.json
+
+      # Plain-words readout for a reader who does not read check ids. It only
+      # reports; it never changes whether the job passes (the steps above do).
+      - name: Summary in plain words
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "### Brain checks, in plain words"
+            python3 ocr-docs-brain/tests/run_all.py 2>&1 | grep -E "^\s+(PASS|FAIL) +Level" || true
+            echo ""
+            echo "What the outside-host checks look at (a FAIL line above means one of these broke):"
+            echo "- Every outside company that sees visitor traffic is listed once, with what it can see."
+            echo "- Every row cites an ADR that exists. A row that says it is live (built) must rest on an Accepted ADR and a signed agreement."
+          } >> "$GITHUB_STEP_SUMMARY"

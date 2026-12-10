@@ -38,7 +38,7 @@ The forces:
 - **The three choices must stay intact.** (1) Not take part and not be tracked. (2) Click anonymously and keep a league or group, with no privacy given up. (3) Plant a flag. Accounts exist only for choice 3 and for people who run or fund things.
 - **Invariants:** 1 (Anonymous ID), 8 (bounded PII), 9 (tenant isolation), 22 (no cross-product imports), 24 (auditability), 26 (explicit identity). `ocr-docs-brain/architectural-invariants.yaml`.
 - **OSE's own cookie rule** (`ourSharedEvents/AGENTS.md`, Invariants rule 4, which it maps to brain invariant 1): no cookies on public surfaces, except the anonymous `ose_anon` token on `/q` and the forms routes and the edge's `cf_clearance`. This is a different numbering from the brain's; brain invariant 4 is NCR Data Accumulation and is not about cookies.
-- **No outside scripts or visitor IPs to outside hosts** on public pages, except the Fastly relay (ADR-016, `outside-hosts.yaml`).
+- **No outside scripts or visitor IPs to outside hosts** on public pages, except the Fastly relay (Matt's 3 Dec 2026 ruling, recorded in ADR-016, which is still Proposed; `outside-hosts.yaml`).
 - **Payments are Stripe**, and only the paying side pays (ADR-017).
 - **Tiers never gate security or privacy.**
 
