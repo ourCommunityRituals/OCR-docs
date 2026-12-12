@@ -2514,7 +2514,7 @@ invariants:
       API boundary and its CORS controls. The HTTP seams in
       references.permitted_seams are the documented boundary: each is
       named in data-edges.yaml with its privacy class and what enforces it
-      (Pact at the music seam, OSE-423; a fail-closed service token on the
+      (ourWKRP's own music seam tests, and no caller on the OSE side; a fail-closed service token on the
       SharedReport batch and the vote link; OSE's public read limits on the
       showcase reads). Module imports would bypass all of them.
     enforcement_statement: >
@@ -2544,7 +2544,7 @@ invariants:
       audit_doc: docs/security/INVARIANT_22_CROSS_REPO_IMPORT_ISOLATION.md (OSE repo)
       permitted_seams: [E5, E6, E7, E8]  # edge ids in data-edges.yaml; level 2 checks this list against it
       permitted_seam_owner_ruling: "Matt, 2026-11-24: every built OSE–WKRP link is permitted, since voting works across any event type, on site only"
-      pact_coverage: "OSE-423 F2.3 — Pact at the frozen music seam"
+      pact_coverage: "none found on 12 Dec 2026: OSE-423 named a Pact at the music seam, but no Pact file for it exists in ourSharedEvents or ourWKRP; see data-edges.yaml E5"
       activation_pr: "OSE PR #291 — feat(security): Invariant #22 cross-repo isolation audit + CI gate (OSE-388, OSE-389)"
       brain_script_pr: "OSE-1288 / F13 — PR-1a (canonical brain guard), PR-1b (conformance wiring + enforcement_kind flip + live-read mode plane)"
 
