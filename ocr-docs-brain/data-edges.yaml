@@ -153,11 +153,15 @@ edges:
     contract: "invariant #22 permitted seam; boundary doc section 2"
     enforced_by:
       - "invariant #22 (check_cross_repo_imports.py)"
-      - "Pact at the music seam (OSE-423)"
+      - "ourWKRP tests/unit/event-music-seam.test.ts and tests/security/count-floor-routes.test.ts (the served side: uniform floor, no listener identity)"
     evidence: >
       ourWKRP src/router.ts line 368 serves it. No caller found in
       ourSharedEvents workers/oursharedevents/src (searched for "/music",
       "ourwkrp" and "WKRP" at 9537680).
+      The Pact that OSE-423 names was searched for on 12 Dec 2026 and is not in
+      either repo (ourWKRP's only Pact file is spotify-api.pact.ts); the row no
+      longer claims it. The OSE-side test (a guard that no OSE source calls this
+      route while the edge is served_only) is the seam-tests change under OW-237.
 
   - id: E6
     from: ose
@@ -399,8 +403,10 @@ edges:
     contract: "docs/standards/OCR_STANDARD_tokenContract.md; ADR-018 Decisions 3, 4, 10, 12 and R1, R2, R9, R10"
     enforced_by: []
     evidence: >
-      Proposed. The shared test cases are merged as a standard (53 cases);
-      no verifier or issuer exists yet.
+      Proposed. The shared test cases are merged as a standard (53 cases).
+      The OW-side verifier is merged (ourWKRP PR 175, tests/security/
+      token-verifier-shapes.test.ts); no issuer exists yet and no OSE-side
+      verifier exists.
 
   - id: E18
     from: oaw
