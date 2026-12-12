@@ -12,3 +12,5 @@
 /CLAUDE.md            @mzdano
 /SKILL.md             @mzdano
 /skills/              @mzdano
+# Workflow files run in CI for every PR; a person reviews each change (design check callers pin a hub SHA).
+/.github/workflows/ @mzdano
