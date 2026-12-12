@@ -385,7 +385,7 @@ products:
       - src/handlers/auth-callback.ts
     # (b) INTACT ANONYMOUS RUNG — the spec proving a visitor can reach the
     # public surfaces without acquiring an identity.
-    anonymous_rung_spec: tests/e2e/anonymous-journey.spec.ts
+    anonymous_rung_spec: tests/e2e/3-flows/anonymous-journey.spec.ts
     # (c) STRIPPED EGRESS — the module every cross-product export passes
     # through, and the symbols that do the stripping.
     boundary_module: src/lib/privacy.ts

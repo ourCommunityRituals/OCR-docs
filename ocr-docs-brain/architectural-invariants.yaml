@@ -490,7 +490,7 @@ invariants:
       code-shape of all four walls (string/static assertions, no yaml
       dependency, mirroring the L0 pattern of #1/#8) and runs on every PR
       via the security-tests job.
-      (c) ANONYMOUS RUNG SPEC — tests/e2e/anonymous-journey.spec.ts
+      (c) ANONYMOUS RUNG SPEC — tests/e2e/3-flows/anonymous-journey.spec.ts
       exercises wall (b) against a running worker: browse catalog, stats,
       and a public profile, then assert /auth/session/me is still 401.
       partial→live criterion: the runtime complement is green — the
@@ -529,7 +529,7 @@ invariants:
       wkrp_boundary_module: "ourWKRP src/lib/privacy.ts — stripListenerPII / sanitizeForExport / isCrossProductRequest"
       wkrp_erasure_module: "ourWKRP src/lib/erasure.ts — tombstone-not-delete, preserves provenance chain"
       wkrp_consent_entrypoint: "ourWKRP src/handlers/auth-register.ts — 'the act of registering is the consent'"
-      wkrp_anonymous_rung: "ourWKRP tests/e2e/anonymous-journey.spec.ts — asserts browsing never creates a contributor identity"
+      wkrp_anonymous_rung: "ourWKRP tests/e2e/3-flows/anonymous-journey.spec.ts — asserts browsing never creates a contributor identity"
       wkrp_audit_alignment: "ourWKRP src/lib/audit.ts — actorId is an opaque contributor UUID or null, never a name"
       registry_contract: "product-registry.yaml → products[wkrp].identity_contract"
       adr: [fleet:ADR-002]  # the choice-infrastructure decision that indicatively reserved an explicit_identity invariant; #15/#16 were assigned elsewhere in the interim, so it lands here as #26
